@@ -13,7 +13,9 @@ import br.ufs.ziploc.locacao.domain.Contrato;
 import br.ufs.ziploc.locacao.domain.ItemSolicitacao;
 import br.ufs.ziploc.locacao.domain.Solicitacao;
 import br.ufs.ziploc.locacao.domain.StatusSolicitacao;
+import br.ufs.ziploc.locacao.dto.AnaliseSolicitacaoResponse;
 import br.ufs.ziploc.locacao.dto.ContratoDTO;
+import br.ufs.ziploc.locacao.dto.ContratoListagemResponse;
 import br.ufs.ziploc.locacao.dto.ItemContratoDTO;
 import br.ufs.ziploc.locacao.dto.ItemSolicitacaoDTO;
 import br.ufs.ziploc.locacao.dto.RegistrarSolicitacaoRequest;
@@ -123,6 +125,15 @@ public class SolicitacaoService {
     @Transactional(readOnly = true)
     public SolicitacaoResponse buscar(Long id) {
         return SolicitacaoResponse.de(carregar(id));
+    }
+
+    @Transactional(readOnly = true)
+    public AnaliseSolicitacaoResponse analisar(Long id) {
+        Solicitacao s = carregar(id);
+        if (!Objects.equals(obterLocadoraId(), s.getLocadoraId())) throw new RecursoNaoEncontradoException("Solicitação " + id + " não encontrada.");
+        ClienteResumoDTO cliente = clienteApi.consultarResumo(s.getClienteId());
+        List<ContratoListagemResponse> historico = contratoRepository.findByLocadoraIdAndClienteIdOrderByDataInicioPrevistaDescIdDesc(s.getLocadoraId(), s.getClienteId()).stream().map(ContratoListagemResponse::de).toList();
+        return new AnaliseSolicitacaoResponse(SolicitacaoResponse.de(s), AnaliseSolicitacaoResponse.Cliente.de(cliente), historico);
     }
 
     /** RD012: justificativa obrigatória; só solicitações PENDENTE podem ser canceladas. */

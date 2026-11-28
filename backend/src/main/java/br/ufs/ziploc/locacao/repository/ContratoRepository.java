@@ -19,6 +19,8 @@ public interface ContratoRepository extends JpaRepository<Contrato, Long> {
     List<Contrato> findByLocadoraIdAndStatusOrderByDataInicioPrevistaAscIdAsc(
             Long locadoraId, StatusContrato status);
 
+    List<Contrato> findByLocadoraIdAndClienteIdOrderByDataInicioPrevistaDescIdDesc(Long locadoraId, Long clienteId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM Contrato c WHERE c.id = :id")
     Optional<Contrato> findByIdForUpdate(@Param("id") Long id);
