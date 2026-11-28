@@ -1,5 +1,8 @@
 package br.ufs.ziploc.faturamento.controller;
 
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -17,20 +20,25 @@ import org.springframework.web.bind.annotation.PostMapping;
 @RestController
 @RequestMapping("/api/faturas")
 @RequiredArgsConstructor
-
 public class FaturaController {
 
     private final FaturaService faturaService;
     private final LocadoraApi locadoraApi;
 
+    @GetMapping
+    @PreAuthorize("hasAnyRole('FINANCEIRO', 'GERENTE')")
+    public ResponseEntity<List<FaturaDto>> listar() {
+        List<FaturaDto> faturas = faturaService.listar();
+        return ResponseEntity.ok(faturas);
+    }
+
     @PostMapping("/{id}/pagamento")
     @PreAuthorize("hasRole('FINANCEIRO')")
     public ResponseEntity<FaturaDto> registrar(@PathVariable Long id, Authentication autenticacao) {
-
         Long locadoraId = locadoraApi.obterParametros().id();
         Long usuarioId = Long.valueOf(autenticacao.getName());
 
-        FaturaDto faturaDto = faturaService.registrarPagamento(id,locadoraId,usuarioId);
+        FaturaDto faturaDto = faturaService.registrarPagamento(id, locadoraId, usuarioId);
         return ResponseEntity.ok(faturaDto);
     }
 }
