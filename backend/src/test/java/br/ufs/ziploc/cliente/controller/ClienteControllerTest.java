@@ -4,6 +4,8 @@ import br.ufs.ziploc.acesso.api.UsuarioApi;
 import br.ufs.ziploc.cliente.domain.StatusAdimplencia;
 import br.ufs.ziploc.cliente.dto.ClienteRequestDTO;
 import br.ufs.ziploc.cliente.dto.ClienteResponseDTO;
+import br.ufs.ziploc.cliente.dto.ClienteAtualizacaoRequestDTO;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import br.ufs.ziploc.cliente.service.ClienteService;
 import br.ufs.ziploc.shared.exception.ConflitoException;
 import br.ufs.ziploc.shared.exception.RecursoNaoEncontradoException;
@@ -411,5 +413,155 @@ class ClienteControllerTest {
                 .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(clienteService);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ATENDENTE", "GERENTE"})
+    void deveAtualizarClienteComSucessoRetornando200_RF002(String perfil) throws Exception {
+        String payloadAtualizacao = """
+                {
+                  "razaoSocial": "Construtora Novo Horizonte S/A",
+                  "representanteNome": "Carlos Souza",
+                  "representanteCpf": "98765432100",
+                  "email": "carlos@novohorizonte.com",
+                  "telefone": "79988887777",
+                  "cep": "49020-100",
+                  "logradouro": "Rua das Flores",
+                  "numero": "250",
+                  "complemento": "Andar 3",
+                  "bairro": "Grageru",
+                  "cidade": "Aracaju",
+                  "uf": "SE"
+                }
+                """;
+
+        ClienteResponseDTO atualizado = new ClienteResponseDTO(
+                10L, 1L, "Construtora Novo Horizonte S/A", "11222333000181",
+                "Carlos Souza", "98765432100", "carlos@novohorizonte.com", "79988887777",
+                "49020100", "Rua das Flores", "250", "Andar 3", "Grageru", "Aracaju", "SE",
+                StatusAdimplencia.ADIMPLENTE, true, Instant.now(), null
+        );
+        when(clienteService.atualizar(eq(10L), any(ClienteAtualizacaoRequestDTO.class)))
+                .thenReturn(atualizado);
+
+        mvc.perform(put("/api/clientes/10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payloadAtualizacao)
+                        .with(user("1").roles(perfil)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(10))
+                .andExpect(jsonPath("$.razaoSocial").value("Construtora Novo Horizonte S/A"))
+                .andExpect(jsonPath("$.cnpj").value("11222333000181"));
+    }
+
+    @Test
+    void deveRetornar401AoAtualizarClienteSemAutenticacao_RF002() throws Exception {
+        mvc.perform(put("/api/clientes/10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(clienteService);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ESTOQUISTA", "TECNICO", "FINANCEIRO"})
+    void deveRetornar403AoAtualizarClienteParaPerfisSemPermissao_RF002(String perfil) throws Exception {
+        String payloadAtualizacao = """
+                {
+                  "razaoSocial": "Construtora Novo Horizonte S/A",
+                  "cep": "49020-100",
+                  "logradouro": "Rua das Flores",
+                  "numero": "250",
+                  "bairro": "Grageru",
+                  "cidade": "Aracaju",
+                  "uf": "SE"
+                }
+                """;
+
+        mvc.perform(put("/api/clientes/10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payloadAtualizacao)
+                        .with(user("2").roles(perfil)))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(clienteService);
+    }
+
+    @Test
+    void deveRetornar400AoAtualizarClienteComCamposInvalidos_RF002() throws Exception {
+        String payloadInvalido = """
+                {
+                  "razaoSocial": "",
+                  "email": "invalido",
+                  "cep": "123",
+                  "logradouro": "",
+                  "numero": "",
+                  "bairro": "",
+                  "cidade": "",
+                  "uf": "XX"
+                }
+                """;
+
+        mvc.perform(put("/api/clientes/10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payloadInvalido)
+                        .with(user("1").roles("ATENDENTE")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.razaoSocial").exists())
+                .andExpect(jsonPath("$.campos.email").exists())
+                .andExpect(jsonPath("$.campos.uf").exists());
+
+        verifyNoInteractions(clienteService);
+    }
+
+    @Test
+    void deveRetornar404AoAtualizarClienteInexistente_RF002() throws Exception {
+        String payloadValido = """
+                {
+                  "razaoSocial": "Construtora Novo Horizonte S/A",
+                  "cep": "49020-100",
+                  "logradouro": "Rua das Flores",
+                  "numero": "250",
+                  "bairro": "Grageru",
+                  "cidade": "Aracaju",
+                  "uf": "SE"
+                }
+                """;
+
+        when(clienteService.atualizar(eq(99L), any(ClienteAtualizacaoRequestDTO.class)))
+                .thenThrow(new RecursoNaoEncontradoException("Cliente não encontrado com id: 99"));
+
+        mvc.perform(put("/api/clientes/99")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payloadValido)
+                        .with(user("1").roles("GERENTE")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Cliente não encontrado com id: 99"));
+    }
+
+    @Test
+    void deveRetornar409AoAtualizarClienteAnonimizado_RF002() throws Exception {
+        String payloadValido = """
+                {
+                  "razaoSocial": "Construtora Novo Horizonte S/A",
+                  "cep": "49020-100",
+                  "logradouro": "Rua das Flores",
+                  "numero": "250",
+                  "bairro": "Grageru",
+                  "cidade": "Aracaju",
+                  "uf": "SE"
+                }
+                """;
+
+        when(clienteService.atualizar(eq(10L), any(ClienteAtualizacaoRequestDTO.class)))
+                .thenThrow(new IllegalStateException("Não é possível editar um cliente anonimizado."));
+
+        mvc.perform(put("/api/clientes/10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payloadValido)
+                        .with(user("1").roles("GERENTE")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Não é possível editar um cliente anonimizado."));
     }
 }
