@@ -1,0 +1,70 @@
+/* PADRONIZACAO DOS CAMPOS DE FILTRAGEM */
+
+.catalogo__filtros {
+  align-items: flex-end;
+}
+
+.catalogo__filtros input[type="search"],
+.catalogo__filtros select {
+  box-sizing: border-box;
+
+  width: 100%;
+  min-height: 42px;
+  height: 42px;
+
+  padding: 0 0.85rem;
+
+  background: #141019;
+  color: #f5eff8;
+
+  border: 1px solid #63536d;
+  border-radius: 8px;
+
+  font: inherit;
+  font-size: 0.85rem;
+
+  outline: none;
+
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.catalogo__filtros input[type="search"] {
+  min-width: 0;
+  appearance: none;
+}
+
+.catalogo__filtros input[type="search"]::placeholder {
+  color: #9f90ab;
+  font-size: 0.8rem;
+}
+
+.catalogo__filtros input[type="search"]:focus,
+.catalogo__filtros select:focus {
+  border-color: #ae00ff;
+  box-shadow: 0 0 0 3px #ae00ff20;
+}
+
+.catalogo__filtros button {
+  min-height: 42px;
+}
+
+.catalogo__filtros label {
+  min-width: 0;
+}
+
+.catalogo__filtros label:has(input[type="search"]) {
+  flex: 1 1 240px;
+}
+
+.catalogo__filtros input[type="search"]::-webkit-search-cancel-button {
+  cursor: pointer;
+  filter: invert(1);
+}
+
+@media (max-width: 600px) {
+  .catalogo__filtros label {
+    flex: 1 1 100%;
+  }
+}
