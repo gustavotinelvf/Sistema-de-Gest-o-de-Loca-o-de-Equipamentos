@@ -192,14 +192,146 @@ describe("UnidadesEquipamentoPage", () => {
     expect(api.listarModelos).toHaveBeenCalled();
   });
 
-  it("deve calcular corretamente os indicadores", async () => {
+  // ==================================================
+  // INDICADORES GERAIS E OPERACIONAIS
+  // ==================================================
+
+  it("deve calcular corretamente os oito indicadores", async () => {
     await renderizar();
 
+    expect(screen.getAllByRole("article")).toHaveLength(8);
+
     verificarIndicador("Total de unidades", 6);
+
     verificarIndicador("Ativas e disponíveis", 1);
+
+    verificarIndicador("Unidades ativas", 5);
+
     verificarIndicador("Unidades inativas", 1);
+
+    verificarIndicador("Locadas", 1);
+
+    verificarIndicador("Em vistoria", 1);
+
     verificarIndicador("Em manutenção", 1);
+
+    verificarIndicador("Indisponíveis", 1);
   });
+
+  it("deve manter os oito indicadores independentes dos filtros", async () => {
+    await renderizar();
+
+    alterarFiltro("Status operacional", "LOCADA");
+
+    expect(screen.getAllByRole("rowheader")).toHaveLength(1);
+
+    expect(
+      screen.getByRole("rowheader", {
+        name: "SOM-001",
+      }),
+    ).toBeInTheDocument();
+
+    verificarIndicador("Total de unidades", 6);
+
+    verificarIndicador("Ativas e disponíveis", 1);
+
+    verificarIndicador("Unidades ativas", 5);
+
+    verificarIndicador("Unidades inativas", 1);
+
+    verificarIndicador("Locadas", 1);
+
+    verificarIndicador("Em vistoria", 1);
+
+    verificarIndicador("Em manutenção", 1);
+
+    verificarIndicador("Indisponíveis", 1);
+  });
+
+  it("deve apresentar zero quando não existem unidades em outros estados operacionais", async () => {
+    unidades = [{ ...unidadeDisponivel }];
+
+    await renderizar();
+
+    verificarIndicador("Total de unidades", 1);
+
+    verificarIndicador("Ativas e disponíveis", 1);
+
+    verificarIndicador("Unidades ativas", 1);
+
+    verificarIndicador("Unidades inativas", 0);
+
+    verificarIndicador("Locadas", 0);
+
+    verificarIndicador("Em vistoria", 0);
+
+    verificarIndicador("Em manutenção", 0);
+
+    verificarIndicador("Indisponíveis", 0);
+  });
+
+  it("deve apresentar todos os indicadores zerados quando não existem unidades", async () => {
+    unidades = [];
+
+    render(<UnidadesEquipamentoPage />);
+
+    expect(
+      await screen.findByText("Nenhuma unidade cadastrada."),
+    ).toBeInTheDocument();
+
+    verificarIndicador("Total de unidades", 0);
+
+    verificarIndicador("Ativas e disponíveis", 0);
+
+    verificarIndicador("Unidades ativas", 0);
+
+    verificarIndicador("Unidades inativas", 0);
+
+    verificarIndicador("Locadas", 0);
+
+    verificarIndicador("Em vistoria", 0);
+
+    verificarIndicador("Em manutenção", 0);
+
+    verificarIndicador("Indisponíveis", 0);
+  });
+
+  it("deve atualizar os indicadores quando o status operacional muda na API", async () => {
+    await renderizar();
+
+    unidades = unidades.map((unidade) =>
+      unidade.id === unidadeDisponivel.id
+        ? {
+            ...unidade,
+            status: "LOCADA",
+          }
+        : unidade,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Atualizar",
+      }),
+    );
+
+    await waitFor(() => {
+      verificarIndicador("Total de unidades", 6);
+
+      verificarIndicador("Ativas e disponíveis", 0);
+
+      verificarIndicador("Unidades ativas", 5);
+
+      verificarIndicador("Locadas", 2);
+    });
+
+    expect(linhaDaUnidade("BET-001").getByText("Locada")).toHaveClass(
+      "ziploc-status--info",
+    );
+  });
+
+  // ==================================================
+  // BUSCA E FILTRAGEM
+  // ==================================================
 
   it("deve buscar uma unidade pelo número de série", async () => {
     await renderizar();
@@ -263,6 +395,60 @@ describe("UnidadesEquipamentoPage", () => {
     expect(screen.getAllByRole("rowheader")).toHaveLength(1);
   });
 
+  it("deve filtrar unidades locadas", async () => {
+    await renderizar();
+
+    alterarFiltro("Status operacional", "LOCADA");
+
+    expect(
+      screen.getByRole("rowheader", {
+        name: "SOM-001",
+      }),
+    ).toBeInTheDocument();
+
+    expect(screen.getAllByRole("rowheader")).toHaveLength(1);
+
+    verificarIndicador("Locadas", 1);
+  });
+
+  it("deve filtrar unidades em vistoria", async () => {
+    await renderizar();
+
+    alterarFiltro("Status operacional", "EM_VISTORIA");
+
+    expect(
+      screen.getByRole("rowheader", {
+        name: "BET-003",
+      }),
+    ).toBeInTheDocument();
+
+    expect(screen.getAllByRole("rowheader")).toHaveLength(1);
+
+    verificarIndicador("Em vistoria", 1);
+  });
+
+  it("deve filtrar unidades operacionalmente indisponíveis", async () => {
+    await renderizar();
+
+    alterarFiltro("Status operacional", "INDISPONIVEL");
+
+    expect(
+      screen.getByRole("rowheader", {
+        name: "BET-004",
+      }),
+    ).toBeInTheDocument();
+
+    expect(screen.getAllByRole("rowheader")).toHaveLength(1);
+
+    expect(linhaDaUnidade("BET-004").getByText("Indisponível")).toHaveClass(
+      "ziploc-status--perigo",
+    );
+
+    verificarIndicador("Indisponíveis", 1);
+
+    verificarIndicador("Total de unidades", 6);
+  });
+
   it("deve filtrar unidades inativas", async () => {
     await renderizar();
 
@@ -323,6 +509,10 @@ describe("UnidadesEquipamentoPage", () => {
     expect(screen.getByLabelText("Status operacional")).toHaveValue("");
   });
 
+  // ==================================================
+  // STATUS OPERACIONAL E SITUAÇÃO CADASTRAL
+  // ==================================================
+
   it("deve manter status operacional e situação cadastral independentes", async () => {
     await renderizar();
 
@@ -337,6 +527,12 @@ describe("UnidadesEquipamentoPage", () => {
     expect(linha.getByText("Inativa")).toHaveClass("ziploc-status--perigo");
 
     verificarIndicador("Ativas e disponíveis", 1);
+
+    verificarIndicador("Unidades ativas", 5);
+
+    verificarIndicador("Unidades inativas", 1);
+
+    verificarIndicador("Indisponíveis", 1);
   });
 
   it("deve representar visualmente os cinco status operacionais", async () => {
@@ -362,6 +558,10 @@ describe("UnidadesEquipamentoPage", () => {
       "ziploc-status--perigo",
     );
   });
+
+  // ==================================================
+  // CADASTRO E EDIÇÃO
+  // ==================================================
 
   it("deve cadastrar uma nova unidade física", async () => {
     await renderizar();
@@ -408,7 +608,20 @@ describe("UnidadesEquipamentoPage", () => {
     ).toBeInTheDocument();
 
     verificarIndicador("Total de unidades", 7);
+
     verificarIndicador("Ativas e disponíveis", 2);
+
+    verificarIndicador("Unidades ativas", 6);
+
+    verificarIndicador("Unidades inativas", 1);
+
+    verificarIndicador("Locadas", 1);
+
+    verificarIndicador("Em vistoria", 1);
+
+    verificarIndicador("Em manutenção", 1);
+
+    verificarIndicador("Indisponíveis", 1);
   });
 
   it("deve editar somente o número de série da unidade", async () => {
@@ -452,6 +665,10 @@ describe("UnidadesEquipamentoPage", () => {
       }),
     ).toBeInTheDocument();
   });
+
+  // ==================================================
+  // MODAIS DE CONFIRMAÇÃO
+  // ==================================================
 
   it("deve cancelar a inativação de uma unidade", async () => {
     await renderizar();
@@ -505,6 +722,10 @@ describe("UnidadesEquipamentoPage", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  // ==================================================
+  // INATIVAÇÃO E REATIVAÇÃO
+  // ==================================================
+
   it("deve inativar uma unidade sem alterar seu status operacional", async () => {
     await renderizar();
 
@@ -542,8 +763,21 @@ describe("UnidadesEquipamentoPage", () => {
 
     expect(linha.getByText("Inativa")).toBeInTheDocument();
 
+    verificarIndicador("Total de unidades", 6);
+
     verificarIndicador("Ativas e disponíveis", 0);
+
+    verificarIndicador("Unidades ativas", 4);
+
     verificarIndicador("Unidades inativas", 2);
+
+    verificarIndicador("Locadas", 1);
+
+    verificarIndicador("Em vistoria", 1);
+
+    verificarIndicador("Em manutenção", 1);
+
+    verificarIndicador("Indisponíveis", 1);
   });
 
   it("deve reativar uma unidade e atualizar os indicadores", async () => {
@@ -577,8 +811,21 @@ describe("UnidadesEquipamentoPage", () => {
       }),
     ).toBeInTheDocument();
 
+    verificarIndicador("Total de unidades", 6);
+
     verificarIndicador("Ativas e disponíveis", 2);
+
+    verificarIndicador("Unidades ativas", 6);
+
     verificarIndicador("Unidades inativas", 0);
+
+    verificarIndicador("Locadas", 1);
+
+    verificarIndicador("Em vistoria", 1);
+
+    verificarIndicador("Em manutenção", 1);
+
+    verificarIndicador("Indisponíveis", 1);
   });
 
   it.each(["SOM-001", "SOM-002", "BET-003", "BET-004"])(
@@ -599,6 +846,10 @@ describe("UnidadesEquipamentoPage", () => {
       expect(api.inativarUnidade).not.toHaveBeenCalled();
     },
   );
+
+  // ==================================================
+  // TRATAMENTO DE ERROS
+  // ==================================================
 
   it("deve apresentar erros retornados pela API", async () => {
     api.inativarUnidade.mockRejectedValueOnce(
@@ -674,6 +925,10 @@ describe("UnidadesEquipamentoPage", () => {
     ).toBeDisabled();
   });
 
+  // ==================================================
+  // NOTIFICAÇÕES E ATUALIZAÇÃO DA LISTAGEM
+  // ==================================================
+
   it("deve permitir fechar a notificação de sucesso", async () => {
     await renderizar();
 
@@ -728,6 +983,10 @@ describe("UnidadesEquipamentoPage", () => {
     ).toBeInTheDocument();
   });
 
+  // ==================================================
+  // CONTROLE DE PERMISSÕES
+  // ==================================================
+
   it.each<Perfil>(["GERENTE", "ESTOQUISTA"])(
     "deve permitir gerenciamento para %s",
     async (perfil) => {
@@ -781,6 +1040,16 @@ describe("UnidadesEquipamentoPage", () => {
           name: "BET-001",
         }),
       ).toBeInTheDocument();
+
+      verificarIndicador("Total de unidades", 6);
+
+      verificarIndicador("Locadas", 1);
+
+      verificarIndicador("Em vistoria", 1);
+
+      verificarIndicador("Em manutenção", 1);
+
+      verificarIndicador("Indisponíveis", 1);
     },
   );
 });

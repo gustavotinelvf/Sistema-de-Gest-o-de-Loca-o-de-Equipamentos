@@ -75,17 +75,43 @@ export function UnidadesEquipamentoPage() {
     new Set(unidades.map((unidade) => unidade.categoria)),
   ).sort((a, b) => a.localeCompare(b, "pt-BR"));
 
+  // ==================================================
+  // INDICADORES GERAIS E CADASTRAIS
+  // ==================================================
+
   const totalUnidades = unidades.length;
 
   const totalDisponiveis = unidades.filter(
     (unidade) => unidade.ativo && unidade.status === "DISPONIVEL",
   ).length;
 
+  const totalAtivas = unidades.filter((unidade) => unidade.ativo).length;
+
   const totalInativas = unidades.filter((unidade) => !unidade.ativo).length;
+
+  // ==================================================
+  // INDICADORES OPERACIONAIS
+  // ==================================================
+
+  const totalLocadas = unidades.filter(
+    (unidade) => unidade.status === "LOCADA",
+  ).length;
+
+  const totalVistoria = unidades.filter(
+    (unidade) => unidade.status === "EM_VISTORIA",
+  ).length;
 
   const totalManutencao = unidades.filter(
     (unidade) => unidade.status === "EM_MANUTENCAO",
   ).length;
+
+  const totalIndisponiveis = unidades.filter(
+    (unidade) => unidade.status === "INDISPONIVEL",
+  ).length;
+
+  // ==================================================
+  // ESTADOS DA INTERFACE
+  // ==================================================
 
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState("");
@@ -273,6 +299,8 @@ export function UnidadesEquipamentoPage() {
         className="ziploc-indicadores"
         aria-label="Indicadores das unidades físicas"
       >
+        {/* PRIMEIRA LINHA — VISÃO GERAL E CADASTRAL */}
+
         <Indicador
           titulo="Total de unidades"
           valor={indicadoresDisponiveis ? totalUnidades : "—"}
@@ -287,10 +315,33 @@ export function UnidadesEquipamentoPage() {
         />
 
         <Indicador
+          titulo="Unidades ativas"
+          valor={indicadoresDisponiveis ? totalAtivas : "—"}
+          descricao="Ativas administrativamente"
+          variante="info"
+        />
+
+        <Indicador
           titulo="Unidades inativas"
           valor={indicadoresDisponiveis ? totalInativas : "—"}
           descricao="Inativadas administrativamente"
           variante="perigo"
+        />
+
+        {/* SEGUNDA LINHA — SITUAÇÃO OPERACIONAL */}
+
+        <Indicador
+          titulo="Locadas"
+          valor={indicadoresDisponiveis ? totalLocadas : "—"}
+          descricao="Equipamentos em locação"
+          variante="info"
+        />
+
+        <Indicador
+          titulo="Em vistoria"
+          valor={indicadoresDisponiveis ? totalVistoria : "—"}
+          descricao="Equipamentos em processo de vistoria"
+          variante="padrao"
         />
 
         <Indicador
@@ -298,6 +349,13 @@ export function UnidadesEquipamentoPage() {
           valor={indicadoresDisponiveis ? totalManutencao : "—"}
           descricao="Com manutenção em andamento"
           variante="aviso"
+        />
+
+        <Indicador
+          titulo="Indisponíveis"
+          valor={indicadoresDisponiveis ? totalIndisponiveis : "—"}
+          descricao="Operacionalmente indisponíveis"
+          variante="perigo"
         />
       </section>
 
@@ -468,7 +526,9 @@ export function UnidadesEquipamentoPage() {
 
                       <td>
                         <span
-                          className={`ziploc-status ${classesStatus[unidade.status]}`}
+                          className={`ziploc-status ${
+                            classesStatus[unidade.status]
+                          }`}
                         >
                           {rotulosStatus[unidade.status]}
                         </span>

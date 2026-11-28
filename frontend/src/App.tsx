@@ -19,6 +19,8 @@ import { UnidadesEquipamentoPage } from "./features/equipamento/pages/UnidadesEq
 
 import type { Perfil } from "./shared/api/sessao";
 
+import "./shared/styles/componentes.css";
+
 const PERFIS_EQUIPAMENTOS: Perfil[] = [
   "GERENTE",
   "ESTOQUISTA",
@@ -80,7 +82,9 @@ function LayoutZipLoc() {
         </section>
       </aside>
 
-      <Outlet />
+      <div className="ziploc__conteudo">
+        <Outlet />
+      </div>
     </div>
   );
 }
