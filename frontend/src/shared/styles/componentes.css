@@ -1,4 +1,547 @@
-/* PADRONIZACAO DOS CAMPOS DE FILTRAGEM */
+/* ==================================================
+   ZIPLOC — COMPONENTES COMPARTILHADOS
+   ================================================== */
+
+/* INDICADORES */
+
+.ziploc-indicadores {
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 1rem;
+
+  margin-bottom: 1.5rem;
+}
+
+.ziploc-indicador {
+  --indicador-cor: #ae00ff;
+
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  box-sizing: border-box;
+
+  min-width: 0;
+  min-height: 140px;
+
+  gap: 0.5rem;
+
+  padding: 1.25rem 1.4rem;
+
+  overflow: hidden;
+
+  border: 1px solid var(--borda);
+  border-inline-start: 4px solid var(--indicador-cor);
+  border-radius: 12px;
+
+  background: linear-gradient(135deg, #17121d 0%, #110e15 100%);
+
+  box-shadow: 0 5px 20px #00000020;
+
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.ziploc-indicador:hover {
+  border-color: var(--indicador-cor);
+
+  transform: translateY(-3px);
+
+  box-shadow: 0 8px 24px #00000050;
+}
+
+.ziploc-indicador--padrao {
+  --indicador-cor: #df9cff;
+}
+
+.ziploc-indicador--sucesso {
+  --indicador-cor: #86efac;
+}
+
+.ziploc-indicador--perigo {
+  --indicador-cor: #fca5a5;
+}
+
+.ziploc-indicador--aviso {
+  --indicador-cor: #fcd34d;
+}
+
+.ziploc-indicador--info {
+  --indicador-cor: #93c5fd;
+}
+
+.ziploc-indicador__titulo {
+  color: var(--texto-suave);
+
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ziploc-indicador__valor {
+  display: block;
+
+  color: var(--indicador-cor);
+
+  font-family: var(--fonte-marca);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.2;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.ziploc-indicador__descricao {
+  color: var(--texto-suave);
+
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* ==================================================
+   STATUS OPERACIONAIS E CADASTRAIS
+   ================================================== */
+
+.ziploc-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.4rem;
+
+  width: fit-content;
+
+  padding: 0.3rem 0.7rem;
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+
+  white-space: nowrap;
+}
+
+.ziploc-status::before {
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+
+  content: "";
+}
+
+/* DISPONÍVEL / ATIVO / ATIVA */
+
+.ziploc-status--sucesso {
+  background: #142e20;
+
+  color: #86efac;
+
+  border-color: #225c38;
+}
+
+/* INDISPONÍVEL / INATIVO / INATIVA */
+
+.ziploc-status--perigo {
+  background: #35191e;
+
+  color: #fca5a5;
+
+  border-color: #713039;
+}
+
+/* EM MANUTENÇÃO */
+
+.ziploc-status--aviso {
+  background: #362b12;
+
+  color: #fcd34d;
+
+  border-color: #70551b;
+}
+
+/* LOCADA */
+
+.ziploc-status--info {
+  background: #14263c;
+
+  color: #93c5fd;
+
+  border-color: #294f7b;
+}
+
+/* EM VISTORIA */
+
+.ziploc-status--roxo {
+  background: #301740;
+
+  color: #e9b5ff;
+
+  border-color: #65308a;
+}
+
+/* STATUS NEUTRO */
+
+.ziploc-status--neutro {
+  background: #242029;
+
+  color: #c0b4c9;
+
+  border-color: #493e52;
+}
+
+/* ==================================================
+   NOTIFICAÇÕES
+   ================================================== */
+
+.ziploc-notificacao {
+  --notificacao-cor: #86efac;
+  --notificacao-borda: #286440;
+  --notificacao-icone-fundo: #173b26;
+
+  position: fixed;
+
+  z-index: 10000;
+
+  top: 1.5rem;
+  right: 1.5rem;
+
+  display: flex;
+  align-items: flex-start;
+
+  box-sizing: border-box;
+
+  gap: 0.85rem;
+
+  width: min(420px, calc(100vw - 3rem));
+
+  padding: 1rem 1.15rem;
+
+  border: 1px solid var(--notificacao-borda);
+  border-inline-start: 4px solid var(--notificacao-cor);
+  border-radius: 12px;
+
+  background: #17121d;
+
+  color: var(--texto);
+
+  box-shadow: 0 12px 40px #00000080;
+
+  animation: ziploc-notificacao-entrar 220ms ease-out;
+}
+
+.ziploc-notificacao--sucesso {
+  --notificacao-cor: #86efac;
+  --notificacao-borda: #286440;
+  --notificacao-icone-fundo: #173b26;
+}
+
+.ziploc-notificacao--erro {
+  --notificacao-cor: #fca5a5;
+  --notificacao-borda: #79333e;
+  --notificacao-icone-fundo: #402027;
+}
+
+.ziploc-notificacao--aviso {
+  --notificacao-cor: #fcd34d;
+  --notificacao-borda: #70551b;
+  --notificacao-icone-fundo: #403315;
+}
+
+.ziploc-notificacao__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 50%;
+
+  background: var(--notificacao-icone-fundo);
+  color: var(--notificacao-cor);
+
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.ziploc-notificacao__conteudo {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.ziploc-notificacao__conteudo strong {
+  display: block;
+
+  margin-bottom: 0.25rem;
+
+  color: var(--notificacao-cor);
+
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.ziploc-notificacao__conteudo p {
+  margin: 0;
+
+  color: var(--texto-suave);
+
+  font-size: 0.85rem;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.ziploc-notificacao__fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 28px;
+  min-height: 28px;
+  height: 28px;
+
+  padding: 0;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  background: transparent;
+  color: var(--texto-suave);
+
+  font-size: 1.3rem;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.ziploc-notificacao__fechar:hover:not(:disabled) {
+  border-color: var(--borda);
+
+  background: #ffffff0d;
+  color: var(--branco);
+}
+
+@keyframes ziploc-notificacao-entrar {
+  from {
+    opacity: 0;
+
+    transform: translateX(25px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateX(0);
+  }
+}
+
+/* ==================================================
+   MODAL DE CONFIRMAÇÃO
+   ================================================== */
+
+.ziploc-confirmacao {
+  box-sizing: border-box;
+
+  width: min(460px, calc(100vw - 2rem));
+
+  max-height: calc(100dvh - 2rem);
+
+  padding: 1.75rem;
+
+  overflow-y: auto;
+
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+
+  background: linear-gradient(145deg, #1b1422, #110e15);
+
+  color: var(--texto);
+
+  box-shadow: 0 20px 70px #000000a0;
+}
+
+.ziploc-confirmacao[open] {
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 1rem;
+
+  animation: ziploc-confirmacao-entrar 180ms ease-out;
+}
+
+.ziploc-confirmacao::backdrop {
+  background: #000000a8;
+
+  backdrop-filter: blur(4px);
+}
+
+.ziploc-confirmacao__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.ziploc-confirmacao__icone--perigo {
+  background: #3b1d25;
+
+  color: #fca5a5;
+
+  border-color: #78343d;
+}
+
+.ziploc-confirmacao__icone--padrao {
+  background: #311344;
+
+  color: #df9cff;
+
+  border-color: #71399a;
+}
+
+.ziploc-confirmacao h2 {
+  margin: 0;
+
+  color: var(--texto);
+
+  font-family: var(--fonte-marca);
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.ziploc-confirmacao p {
+  margin: 0;
+
+  color: var(--texto-suave);
+
+  font-size: 0.9rem;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+.ziploc-confirmacao__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+
+  box-sizing: border-box;
+
+  width: 100%;
+
+  gap: 0.75rem;
+
+  margin-top: 0.5rem;
+}
+
+.ziploc-confirmacao__acoes button {
+  min-height: 42px;
+
+  padding: 0.6rem 1rem;
+
+  border-radius: 8px;
+
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+/* BOTÃO CANCELAR */
+
+.ziploc-botao-cancelar {
+  border: 1px solid #51435c;
+
+  background: #211a28;
+  color: var(--texto-suave);
+}
+
+.ziploc-botao-cancelar:hover:not(:disabled) {
+  border-color: #81718d;
+
+  background: #31253c;
+  color: var(--branco);
+}
+
+/* BOTÃO DE AÇÃO DESTRUTIVA */
+
+.ziploc-botao-perigo {
+  border: 1px solid #b84150;
+
+  background: #a52d40;
+  color: #ffffff;
+}
+
+.ziploc-botao-perigo:hover:not(:disabled) {
+  border-color: #ef6677;
+
+  background: #c13b50;
+}
+
+/* BOTÃO DE CONFIRMAÇÃO PADRÃO */
+
+.ziploc-botao-confirmar {
+  border: 1px solid var(--roxo);
+
+  background: var(--roxo-escuro);
+  color: var(--branco);
+}
+
+.ziploc-botao-confirmar:hover:not(:disabled) {
+  border-color: var(--roxo-claro);
+
+  background: #9000d0;
+}
+
+@keyframes ziploc-confirmacao-entrar {
+  from {
+    opacity: 0;
+
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==================================================
+   PADRONIZAÇÃO DOS CAMPOS DE FILTRAGEM
+   ================================================== */
 
 .catalogo__filtros {
   align-items: flex-end;
@@ -32,17 +575,20 @@
 
 .catalogo__filtros input[type="search"] {
   min-width: 0;
+
   appearance: none;
 }
 
 .catalogo__filtros input[type="search"]::placeholder {
   color: #9f90ab;
+
   font-size: 0.8rem;
 }
 
 .catalogo__filtros input[type="search"]:focus,
 .catalogo__filtros select:focus {
   border-color: #ae00ff;
+
   box-shadow: 0 0 0 3px #ae00ff20;
 }
 
@@ -60,11 +606,70 @@
 
 .catalogo__filtros input[type="search"]::-webkit-search-cancel-button {
   cursor: pointer;
+
   filter: invert(1);
 }
 
+/* ==================================================
+   RESPONSIVIDADE
+   ================================================== */
+
+@media (max-width: 1200px) {
+  .ziploc-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 600px) {
+  .ziploc-indicadores {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 0.75rem;
+  }
+
+  .ziploc-indicador {
+    min-height: 115px;
+
+    padding: 1rem 1.15rem;
+  }
+
+  .ziploc-notificacao {
+    top: 1rem;
+    right: 1rem;
+
+    width: calc(100vw - 2rem);
+  }
+
+  .ziploc-confirmacao {
+    padding: 1.25rem;
+  }
+
+  .ziploc-confirmacao__acoes button {
+    flex: 1;
+  }
+
   .catalogo__filtros label {
     flex: 1 1 100%;
+  }
+}
+
+/* ==================================================
+   ACESSIBILIDADE — MOVIMENTO REDUZIDO
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ziploc-indicador,
+  .ziploc-notificacao,
+  .ziploc-confirmacao,
+  .ziploc-confirmacao__acoes button,
+  .catalogo__filtros input,
+  .catalogo__filtros select {
+    animation: none;
+
+    transition: none;
+  }
+
+  .ziploc-indicador:hover {
+    transform: none;
   }
 }
