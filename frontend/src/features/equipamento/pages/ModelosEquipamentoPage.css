@@ -1,0 +1,327 @@
+.catalogo {
+  padding: clamp(1rem, 4vw, 3rem);
+  text-align: left;
+}
+
+.catalogo h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+}
+
+.catalogo__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.catalogo__filtros label {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.catalogo__filtros select {
+  padding: 0.5rem;
+  font: inherit;
+}
+
+.catalogo__tabela {
+  overflow-x: auto;
+}
+
+.catalogo table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.catalogo th,
+.catalogo td {
+  padding: 0.75rem;
+  border-bottom: 1px solid currentColor;
+  text-align: left;
+}
+
+.catalogo {
+  box-sizing: border-box;
+  width: 100%;
+  flex: 1;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+.catalogo h1,
+.catalogo h2 {
+  color: inherit;
+}
+
+.catalogo__painel {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--borda);
+  border-radius: 1rem;
+  background: var(--superficie);
+}
+
+.catalogo__filtros select {
+  min-height: 2.5rem;
+  border: 1px solid var(--borda-campo);
+  border-radius: 0.5rem;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.catalogo__filtros select:focus-visible {
+  outline: 2px solid var(--roxo);
+  outline-offset: 2px;
+}
+
+.catalogo thead {
+  background: var(--fundo-tabela);
+}
+
+.catalogo th,
+.catalogo td {
+  border-color: var(--borda);
+}
+
+.catalogo td.catalogo__vazio {
+  padding-block: 2rem;
+  color: var(--texto-suave);
+  text-align: center;
+}
+.catalogo__cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.catalogo__cadastro {
+  margin-bottom: 1rem;
+}
+
+.catalogo__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.catalogo__formulario {
+  display: grid;
+  gap: 1rem;
+  max-width: 36rem;
+}
+
+.catalogo__formulario label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.catalogo__formulario :is(input, textarea, select) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--borda-campo);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.catalogo__formulario [role='alert'] {
+  color: var(--erro);
+}
+
+.catalogo .catalogo__destaque {
+  align-items: end;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border-radius: 1rem;
+  color: var(--branco);
+}
+
+.catalogo__destaque h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.65rem, 3.5vw, 2.5rem);
+}
+
+.catalogo__destaque p {
+  margin: 0;
+  color: #ded4e7;
+}
+
+.catalogo__destaque .catalogo__botao-secundario {
+  border-color: #a77abb;
+  background: #21112a;
+}
+
+.catalogo__destaque .catalogo__botao-secundario:hover {
+  background: #362043;
+}
+
+.catalogo__lista {
+  box-shadow: 0 8px 28px #ae00ff0d;
+}
+
+.catalogo__lista .catalogo__filtros {
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.catalogo__lista .catalogo__filtros label {
+  flex: 0 1 12rem;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.catalogo__lista :is(.catalogo__limpar, tbody button) {
+  border-color: var(--borda);
+  background: var(--superficie);
+  color: var(--roxo-claro);
+}
+
+.catalogo__lista :is(.catalogo__limpar, tbody button):hover {
+  background: var(--fundo-tabela);
+}
+
+.catalogo__lista .catalogo__tabela {
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+}
+
+.catalogo__lista thead th {
+  white-space: nowrap;
+}
+
+.catalogo__lista tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.catalogo__lista td.catalogo__vazio {
+  padding-block: 3rem;
+}
+
+.catalogo__situacao {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 1rem;
+  background: var(--fundo);
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.catalogo__situacao[data-ativo='true'] {
+  background: var(--fundo-tabela);
+  color: var(--roxo-claro);
+}
+
+@media (max-width: 36rem) {
+  .catalogo__lista .catalogo__filtros label {
+    flex-basis: 100%;
+  }
+}
+
+.catalogo__numero-serie {
+  font-family: ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.catalogo__modal {
+  box-sizing: border-box;
+  width: min(40rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--borda);
+  border-radius: 1rem;
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: 0 24px 80px #000a;
+}
+
+html:has(.catalogo__modal[open]) {
+  overflow: hidden;
+}
+
+.catalogo__modal[open] {
+  animation: cadastro-equipamento-entrar 260ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+.catalogo__modal::backdrop {
+  background: #000b;
+  backdrop-filter: blur(4px);
+  animation: cadastro-equipamento-fundo 260ms ease both;
+}
+
+.catalogo__modal[data-fechando='true'] {
+  animation: cadastro-equipamento-sair 180ms ease-in both;
+}
+
+.catalogo__modal[data-fechando='true']::backdrop {
+  animation: cadastro-equipamento-fundo-sair 180ms ease-in both;
+}
+
+.catalogo__modal-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.catalogo__modal-cabecalho h2 {
+  margin: 0;
+}
+
+.catalogo__modal-cabecalho button {
+  flex: 0 0 2.5rem;
+  padding: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.catalogo__modal-conteudo {
+  padding: clamp(1rem, 4vw, 1.5rem);
+}
+
+.catalogo__modal-cancelar {
+  margin-top: 0.875rem;
+}
+
+.catalogo__modal :is(.catalogo__modal-cancelar, .catalogo__modal-cabecalho button) {
+  border-color: var(--borda-campo);
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.catalogo__modal :is(.catalogo__modal-cancelar, .catalogo__modal-cabecalho button):hover {
+  background: var(--fundo-tabela);
+}
+
+@keyframes cadastro-equipamento-entrar {
+  from { opacity: 0; transform: translateY(0.75rem) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cadastro-equipamento-sair {
+  to { opacity: 0; transform: translateY(0.5rem) scale(0.98); }
+}
+
+@keyframes cadastro-equipamento-fundo {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cadastro-equipamento-fundo-sair {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogo__modal[open],
+  .catalogo__modal[open]::backdrop {
+    animation-duration: 1ms;
+  }
+}

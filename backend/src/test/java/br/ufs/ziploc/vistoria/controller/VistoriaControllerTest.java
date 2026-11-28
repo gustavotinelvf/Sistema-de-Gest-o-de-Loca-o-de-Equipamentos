@@ -221,6 +221,6 @@ class VistoriaControllerTest {
                         .content("""
                                 {"resultado":"REPROVADA"}
                                 """))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().is(422));
     }
 }
