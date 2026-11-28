@@ -26,3 +26,25 @@ spring:
     # Scripts de migração ficam em src/main/resources/db/migration (V1__descricao.sql, ...).
     locations: classpath:db/migration
 
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:true}
+
+management:
+  health:
+    mail:
+      enabled: false
+
+ziploc:
+  integracao:
+    email:
+      modo: ${ZIPLOC_INTEGRACAO_EMAIL:log}
+      remetente: ${MAIL_FROM:no-reply@ziploc.local}
