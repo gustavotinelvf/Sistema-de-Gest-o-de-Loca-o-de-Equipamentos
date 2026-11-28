@@ -9,6 +9,7 @@ import br.ufs.ziploc.cliente.domain.Endereco;
 import br.ufs.ziploc.cliente.domain.StatusAdimplencia;
 import br.ufs.ziploc.cliente.dto.ClienteRequestDTO;
 import br.ufs.ziploc.cliente.dto.ClienteResponseDTO;
+import br.ufs.ziploc.cliente.dto.ClienteAtualizacaoRequestDTO;
 import br.ufs.ziploc.cliente.repository.ClienteRepository;
 import br.ufs.ziploc.shared.exception.ConflitoException;
 import br.ufs.ziploc.shared.exception.RecursoNaoEncontradoException;
@@ -387,5 +388,90 @@ class ClienteServiceTest {
                 () -> clienteService.buscarPorCnpj(cnpj));
 
         verifyNoInteractions(clienteRepository, locadoraApi);
+    }
+
+    @Test
+    void deveAtualizarDadosDoClienteMantendoCnpjImutavel_RF002() {
+        ParametrosLocadoraDTO parametros = mock(ParametrosLocadoraDTO.class);
+        when(parametros.id()).thenReturn(1L);
+        when(locadoraApi.obterParametros()).thenReturn(parametros);
+
+        Cliente cliente = new Cliente(
+                1L,
+                "Construtora Horizonte Ltda",
+                "11222333000181",
+                new Contato("Maria Silva", "12345678901", "maria@construtora.com", "79999990000"),
+                new Endereco("49000000", "Av. Beira Mar", "100", "Sala 2", "Jabotiana", "Aracaju", "SE")
+        );
+        when(clienteRepository.findByIdAndLocadoraId(10L, 1L)).thenReturn(Optional.of(cliente));
+        when(clienteRepository.saveAndFlush(any(Cliente.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        ClienteAtualizacaoRequestDTO request = new ClienteAtualizacaoRequestDTO(
+                "Construtora Novo Horizonte S/A",
+                "Carlos Souza",
+                "98765432100",
+                "carlos@novohorizonte.com",
+                "79988887777",
+                "49020-100",
+                "Rua das Flores",
+                "250",
+                " ",
+                "Grageru",
+                "Aracaju",
+                "se"
+        );
+
+        ClienteResponseDTO resposta = clienteService.atualizar(10L, request);
+
+        assertEquals("Construtora Novo Horizonte S/A", resposta.razaoSocial());
+        assertEquals("11222333000181", resposta.cnpj());
+        assertEquals("Carlos Souza", resposta.representanteNome());
+        assertEquals("98765432100", resposta.representanteCpf());
+        assertEquals("carlos@novohorizonte.com", resposta.email());
+        assertEquals("49020100", resposta.cep());
+        assertNull(resposta.complemento());
+        assertEquals("SE", resposta.uf());
+        verify(clienteRepository).saveAndFlush(cliente);
+    }
+
+    @Test
+    void deveLancarExcecaoAoAtualizarClienteInexistente_RF002() {
+        ParametrosLocadoraDTO parametros = mock(ParametrosLocadoraDTO.class);
+        when(parametros.id()).thenReturn(1L);
+        when(locadoraApi.obterParametros()).thenReturn(parametros);
+        when(clienteRepository.findByIdAndLocadoraId(99L, 1L)).thenReturn(Optional.empty());
+
+        ClienteAtualizacaoRequestDTO request = new ClienteAtualizacaoRequestDTO(
+                "Construtora Nova", null, null, null, null,
+                "49000-000", "Av. Beira Mar", "100", null, "Jabotiana", "Aracaju", "SE"
+        );
+
+        assertThrows(RecursoNaoEncontradoException.class, () -> clienteService.atualizar(99L, request));
+        verify(clienteRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void deveRejeitarAtualizacaoDeClienteAnonimizado_RF002() {
+        ParametrosLocadoraDTO parametros = mock(ParametrosLocadoraDTO.class);
+        when(parametros.id()).thenReturn(1L);
+        when(locadoraApi.obterParametros()).thenReturn(parametros);
+
+        Cliente clienteAnonimizado = new Cliente(
+                1L,
+                "Construtora Horizonte Ltda",
+                "11222333000181",
+                null,
+                new Endereco("49000000", "Av. Beira Mar", "100", null, "Jabotiana", "Aracaju", "SE")
+        );
+        clienteAnonimizado.anonimizarDados();
+        when(clienteRepository.findByIdAndLocadoraId(10L, 1L)).thenReturn(Optional.of(clienteAnonimizado));
+
+        ClienteAtualizacaoRequestDTO request = new ClienteAtualizacaoRequestDTO(
+                "Construtora Nova", null, null, null, null,
+                "49000-000", "Av. Beira Mar", "100", null, "Jabotiana", "Aracaju", "SE"
+        );
+
+        assertThrows(IllegalStateException.class, () -> clienteService.atualizar(10L, request));
+        verify(clienteRepository, never()).saveAndFlush(any());
     }
 }

@@ -8,6 +8,7 @@ import br.ufs.ziploc.cliente.domain.CnpjValidador;
 import br.ufs.ziploc.cliente.domain.Contato;
 import br.ufs.ziploc.cliente.domain.Endereco;
 import br.ufs.ziploc.cliente.domain.StatusAdimplencia;
+import br.ufs.ziploc.cliente.dto.ClienteAtualizacaoRequestDTO;
 import br.ufs.ziploc.cliente.dto.ClienteRequestDTO;
 import br.ufs.ziploc.cliente.dto.ClienteResponseDTO;
 import br.ufs.ziploc.cliente.repository.ClienteRepository;
@@ -46,8 +47,21 @@ public class ClienteService implements ClienteApi {
         }
 
         Long locadoraId = locadoraApi.obterParametros().id();
-        Contato contato = montarContato(request);
-        Endereco endereco = montarEndereco(request);
+        Contato contato = montarContato(
+                request.representanteNome(),
+                request.representanteCpf(),
+                request.email(),
+                request.telefone()
+        );
+        Endereco endereco = montarEndereco(
+                request.cep(),
+                request.logradouro(),
+                request.numero(),
+                request.complemento(),
+                request.bairro(),
+                request.cidade(),
+                request.uf()
+        );
 
         Cliente cliente = new Cliente(
                 locadoraId,
@@ -67,6 +81,46 @@ public class ClienteService implements ClienteApi {
             }
             throw e;
         }
+    }
+
+    @Transactional
+    public ClienteResponseDTO atualizar(Long id, ClienteAtualizacaoRequestDTO request) {
+        Long locadoraId = locadoraApi.obterParametros().id();
+
+        Cliente cliente = clienteRepository
+                .findByIdAndLocadoraId(id, locadoraId)
+                .orElseThrow(() ->
+                        new RecursoNaoEncontradoException(
+                                "Cliente não encontrado com id: " + id
+                        ));
+
+        if (cliente.getDataAnonimizacao() != null) {
+            throw new IllegalStateException(
+                    "Não é possível editar um cliente anonimizado."
+            );
+        }
+
+        Contato contato = montarContato(
+                request.representanteNome(),
+                request.representanteCpf(),
+                request.email(),
+                request.telefone()
+        );
+        Endereco endereco = montarEndereco(
+                request.cep(),
+                request.logradouro(),
+                request.numero(),
+                request.complemento(),
+                request.bairro(),
+                request.cidade(),
+                request.uf()
+        );
+
+        cliente.atualizarDados(request.razaoSocial(), contato, endereco);
+
+        return ClienteResponseDTO.de(
+                clienteRepository.saveAndFlush(cliente)
+        );
     }
 
     @Transactional(readOnly = true)
@@ -156,7 +210,7 @@ public class ClienteService implements ClienteApi {
         while (causa != null) {
             if (causa instanceof ConstraintViolationException violacao
                     && "cliente_cnpj_key".equals(
-                            violacao.getConstraintName())) {
+                    violacao.getConstraintName())) {
 
                 return true;
             }
@@ -167,34 +221,47 @@ public class ClienteService implements ClienteApi {
         return false;
     }
 
-    private Contato montarContato(ClienteRequestDTO request) {
-        String nome = normalizarOpcional(request.representanteNome());
-        String cpf = normalizarOpcional(request.representanteCpf());
-        String email = normalizarOpcional(request.email());
-        String telefone = normalizarOpcional(request.telefone());
+    private Contato montarContato(
+            String representanteNome,
+            String representanteCpf,
+            String email,
+            String telefone
+    ) {
+        String nome = normalizarOpcional(representanteNome);
+        String cpf = normalizarOpcional(representanteCpf);
+        String emailNorm = normalizarOpcional(email);
+        String telefoneNorm = normalizarOpcional(telefone);
 
         if (nome == null
                 && cpf == null
-                && email == null
-                && telefone == null) {
+                && emailNorm == null
+                && telefoneNorm == null) {
 
             return null;
         }
 
-        return new Contato(nome, cpf, email, telefone);
+        return new Contato(nome, cpf, emailNorm, telefoneNorm);
     }
 
-    private Endereco montarEndereco(ClienteRequestDTO request) {
-        String cepLimpo = request.cep().replace("-", "");
+    private Endereco montarEndereco(
+            String cep,
+            String logradouro,
+            String numero,
+            String complemento,
+            String bairro,
+            String cidade,
+            String uf
+    ) {
+        String cepLimpo = cep.replace("-", "");
 
         return new Endereco(
                 cepLimpo,
-                request.logradouro().trim(),
-                request.numero().trim(),
-                normalizarOpcional(request.complemento()),
-                request.bairro().trim(),
-                request.cidade().trim(),
-                request.uf().trim().toUpperCase(Locale.ROOT)
+                logradouro.trim(),
+                numero.trim(),
+                normalizarOpcional(complemento),
+                bairro.trim(),
+                cidade.trim(),
+                uf.trim().toUpperCase(Locale.ROOT)
         );
     }
 
