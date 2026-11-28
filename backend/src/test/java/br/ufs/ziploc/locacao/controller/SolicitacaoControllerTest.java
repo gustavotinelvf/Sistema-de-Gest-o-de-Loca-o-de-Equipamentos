@@ -2,7 +2,11 @@ package br.ufs.ziploc.locacao.controller;
 
 import br.ufs.ziploc.acesso.api.UsuarioApi;
 import br.ufs.ziploc.disponibilidade.api.IndisponibilidadeException;
+import br.ufs.ziploc.cliente.domain.StatusAdimplencia;
+import br.ufs.ziploc.locacao.domain.StatusContrato;
+import br.ufs.ziploc.locacao.dto.AnaliseSolicitacaoResponse;
 import br.ufs.ziploc.locacao.dto.ContratoDTO;
+import br.ufs.ziploc.locacao.dto.ContratoListagemResponse;
 import br.ufs.ziploc.locacao.dto.SolicitacaoDTO;
 import br.ufs.ziploc.locacao.domain.StatusSolicitacao;
 import br.ufs.ziploc.locacao.dto.SolicitacaoResponse;
@@ -332,5 +336,19 @@ class SolicitacaoControllerTest {
                 .andExpect(jsonPath("$[0].itens").doesNotExist());
 
         verify(solicitacaoService).listar(null);
+    }
+
+    @Test
+    void exibeAnaliseParaGerente_RF007() throws Exception {
+        SolicitacaoResponse pedido = new SolicitacaoResponse(7L, 10L, 5L, null, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 10), new BigDecimal("1000.00"), StatusSolicitacao.PENDENTE, null, List.of(new SolicitacaoResponse.Item(1L, 2)));
+        AnaliseSolicitacaoResponse dto = new AnaliseSolicitacaoResponse(pedido, new AnaliseSolicitacaoResponse.Cliente(10L, "Construtora", "12345678000199", StatusAdimplencia.INADIMPLENTE, true), List.of(new ContratoListagemResponse(40L, 10L, 3L, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 5), StatusContrato.FINALIZADO, new BigDecimal("500.00"))));
+        when(solicitacaoService.analisar(7L)).thenReturn(dto);
+        mvc.perform(get("/api/solicitacoes/7/analise").with(user("5").roles("GERENTE"))).andExpect(status().isOk()).andExpect(jsonPath("$.solicitacao.id").value(7)).andExpect(jsonPath("$.cliente.statusAdimplencia").value("INADIMPLENTE")).andExpect(jsonPath("$.historicoContratos[0].id").value(40));
+    }
+
+    @Test
+    void impedeAtendenteDeConsultarAnalise() throws Exception {
+        mvc.perform(get("/api/solicitacoes/7/analise").with(user("5").roles("ATENDENTE"))).andExpect(status().isForbidden());
+        verifyNoInteractions(solicitacaoService);
     }
 }

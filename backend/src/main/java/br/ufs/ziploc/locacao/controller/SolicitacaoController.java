@@ -1,6 +1,7 @@
 package br.ufs.ziploc.locacao.controller;
 
 import br.ufs.ziploc.locacao.domain.StatusSolicitacao;
+import br.ufs.ziploc.locacao.dto.AnaliseSolicitacaoResponse;
 import br.ufs.ziploc.locacao.dto.AprovacaoRequest;
 import br.ufs.ziploc.locacao.dto.ContratoDTO;
 import br.ufs.ziploc.locacao.dto.JustificativaRequest;
@@ -45,6 +46,12 @@ public class SolicitacaoController {
     @PreAuthorize("hasAnyRole('ATENDENTE', 'GERENTE')")
     public ResponseEntity<SolicitacaoResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(solicitacaoService.buscar(id));
+    }
+
+    @GetMapping("/{id}/analise")
+    @PreAuthorize("hasRole('GERENTE')")
+    public ResponseEntity<AnaliseSolicitacaoResponse> analisar(@PathVariable Long id) {
+        return ResponseEntity.ok(solicitacaoService.analisar(id));
     }
 
     @PostMapping("/{id}/cancelamento")
