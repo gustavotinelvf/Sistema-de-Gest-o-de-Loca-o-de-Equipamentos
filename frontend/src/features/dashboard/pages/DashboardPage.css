@@ -41,6 +41,16 @@
   min-height: 0;
 }
 
+.dashboard__grafico-categorias-painel {
+  height: auto;
+  min-height: 15rem;
+}
+
+.dashboard__grafico-categorias {
+  width: 100%;
+  min-height: 15rem;
+}
+
 .dashboard__grafico-mensagem,
 .dashboard__grafico-vazio {
   margin: 0 0 0.75rem;

@@ -108,9 +108,13 @@ describe("DashboardPage — indicadores de estoque", () => {
     verificarCartao(estoque, "Unidades ativas", 0);
     verificarCartao(estoque, "Disponíveis agora", 0);
     verificarCartao(estoque, "Unidades locadas", 0);
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Nenhuma unidade ativa para exibir.",
-    );
+    expect(
+      within(
+        screen.getByRole("region", {
+          name: "Unidades ativas por status",
+        }),
+      ).getByRole("status"),
+    ).toHaveTextContent("Nenhuma unidade ativa para exibir.");
   });
 
   it("apresenta estado de carregamento do gráfico", () => {
@@ -123,12 +127,13 @@ describe("DashboardPage — indicadores de estoque", () => {
 
     render(<DashboardPage />);
 
-    expect(screen.getByRole("status")).toHaveTextContent(
+    const grafico = screen.getByRole("region", {
+      name: "Unidades ativas por status",
+    });
+    expect(within(grafico).getByRole("status")).toHaveTextContent(
       "Carregando gráfico…",
     );
-    expect(
-      screen.getByRole("region", { name: "Unidades ativas por status" }),
-    ).toHaveAttribute("aria-busy", "true");
+    expect(grafico).toHaveAttribute("aria-busy", "true");
   });
 
   it("não consulta unidades para FINANCEIRO", () => {

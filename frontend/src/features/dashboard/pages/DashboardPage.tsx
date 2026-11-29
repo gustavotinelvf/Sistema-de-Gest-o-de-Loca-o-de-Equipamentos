@@ -7,6 +7,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
   LabelList,
   ResponsiveContainer,
   Tooltip,
@@ -140,6 +141,114 @@ function BlocoEstoque() {
               </ResponsiveContainer>
             </div>
           </>
+        )}
+      </section>
+      <section
+        className="dashboard__grafico-painel dashboard__grafico-categorias-painel"
+        aria-labelledby="dashboard-grafico-categorias"
+        aria-busy={consulta.carregando}
+      >
+        <h3 id="dashboard-grafico-categorias">
+          Estoque por categoria e status
+        </h3>
+        {consulta.carregando ? (
+          <p className="dashboard__grafico-mensagem" role="status">
+            Carregando gráfico…
+          </p>
+        ) : consulta.erro ? (
+          <p className="dashboard__grafico-mensagem">
+            O gráfico não está disponível.
+          </p>
+        ) : indicadores.porCategoria.length === 0 ? (
+          <p className="dashboard__grafico-vazio" role="status">
+            Nenhuma categoria com unidades ativas para exibir.
+          </p>
+        ) : (
+          <div
+            className="dashboard__grafico-categorias"
+            style={{
+              height: `${Math.max(240, indicadores.porCategoria.length * 52)}px`,
+            }}
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={indicadores.porCategoria}
+                layout="vertical"
+                margin={{ top: 4, right: 20, bottom: 4, left: 4 }}
+                barCategoryGap="18%"
+              >
+                <CartesianGrid
+                  stroke="#392b43"
+                  horizontal={false}
+                  vertical
+                />
+                <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  tick={{ fill: "#c0b4c9", fontSize: 12 }}
+                  axisLine={{ stroke: "#81718d" }}
+                  tickLine={{ stroke: "#81718d" }}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="categoria"
+                  width={122}
+                  interval={0}
+                  tick={{ fill: "#f7f2fa", fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: "#ae00ff1a" }}
+                  contentStyle={{
+                    backgroundColor: "#110e15",
+                    border: "1px solid #392b43",
+                    borderRadius: "8px",
+                    color: "#f7f2fa",
+                  }}
+                  labelStyle={{ color: "#df9cff" }}
+                />
+                <Legend
+                  wrapperStyle={{ color: "#f7f2fa", fontSize: 12 }}
+                />
+                <Bar
+                  dataKey="DISPONIVEL"
+                  name="Disponíveis"
+                  stackId="unidades"
+                  fill="#a855f7"
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="LOCADA"
+                  name="Locadas"
+                  stackId="unidades"
+                  fill="#7c3aed"
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="EM_VISTORIA"
+                  name="Em vistoria"
+                  stackId="unidades"
+                  fill="#d946ef"
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="EM_MANUTENCAO"
+                  name="Em manutenção"
+                  stackId="unidades"
+                  fill="#f97316"
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="INDISPONIVEL"
+                  name="Indisponíveis"
+                  stackId="unidades"
+                  fill="#64748b"
+                  isAnimationActive={false}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         )}
       </section>
     </section>

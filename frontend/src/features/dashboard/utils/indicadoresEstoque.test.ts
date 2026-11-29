@@ -15,12 +15,13 @@ function criarUnidade(
   id: number,
   ativo: boolean,
   status: UnidadeEquipamento["status"],
+  categoria = "Geral",
 ): UnidadeEquipamento {
   return {
     id,
     modeloId: 1,
     modeloNome: "Equipamento",
-    categoria: "Geral",
+    categoria,
     numeroSerie: `SERIE-${id}`,
     status,
     ativo,
@@ -64,6 +65,36 @@ describe("obterIndicadoresUnidades", () => {
     expect(indicadores.locadas).toBe(0);
     expect(indicadores.porStatus.map(({ quantidade }) => quantidade)).toEqual([
       0, 0, 0, 0, 0,
+    ]);
+  });
+
+  it("agrupa unidades ativas por categoria e status", () => {
+    const indicadores = obterIndicadoresUnidades([
+      criarUnidade(1, true, "DISPONIVEL", "Projetores"),
+      criarUnidade(2, true, "LOCADA", "Projetores"),
+      criarUnidade(3, true, "EM_VISTORIA", "Projetores"),
+      criarUnidade(4, true, "LOCADA", "Áudio"),
+      criarUnidade(5, false, "EM_MANUTENCAO", "Áudio"),
+      criarUnidade(6, false, "DISPONIVEL", "Inativa"),
+    ]);
+
+    expect(indicadores.porCategoria).toEqual([
+      {
+        categoria: "Projetores",
+        DISPONIVEL: 1,
+        LOCADA: 1,
+        EM_VISTORIA: 1,
+        EM_MANUTENCAO: 0,
+        INDISPONIVEL: 0,
+      },
+      {
+        categoria: "Áudio",
+        DISPONIVEL: 0,
+        LOCADA: 1,
+        EM_VISTORIA: 0,
+        EM_MANUTENCAO: 0,
+        INDISPONIVEL: 0,
+      },
     ]);
   });
 });
