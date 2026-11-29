@@ -54,8 +54,32 @@
 
 .dashboard__treemap {
   width: 100%;
+}
+
+.dashboard__treemap-canvas {
+  width: 100%;
   height: 24rem;
   min-height: 18rem;
+}
+
+.dashboard__treemap-voltar {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: #21182a;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.dashboard__treemap-voltar:hover {
+  border-color: #df9cff;
+  background: #2a1b35;
+}
+
+.dashboard__treemap-voltar:focus-visible {
+  outline: 2px solid #df9cff;
+  outline-offset: 2px;
 }
 
 .dashboard__treemap-legenda {
@@ -107,7 +131,7 @@
     padding: 0.75rem;
   }
 
-  .dashboard__treemap {
+  .dashboard__treemap-canvas {
     height: 20rem;
   }
 }
