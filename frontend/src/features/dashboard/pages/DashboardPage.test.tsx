@@ -108,6 +108,27 @@ describe("DashboardPage — indicadores de estoque", () => {
     verificarCartao(estoque, "Unidades ativas", 0);
     verificarCartao(estoque, "Disponíveis agora", 0);
     verificarCartao(estoque, "Unidades locadas", 0);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Nenhuma unidade ativa para exibir.",
+    );
+  });
+
+  it("apresenta estado de carregamento do gráfico", () => {
+    vi.mocked(useUnidadesEquipamento).mockReturnValue({
+      dados: null,
+      carregando: true,
+      erro: null,
+      recarregar,
+    });
+
+    render(<DashboardPage />);
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Carregando gráfico…",
+    );
+    expect(
+      screen.getByRole("region", { name: "Unidades ativas por status" }),
+    ).toHaveAttribute("aria-busy", "true");
   });
 
   it("não consulta unidades para FINANCEIRO", () => {
