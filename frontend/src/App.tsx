@@ -13,13 +13,13 @@ import { RequireAuth } from "./features/acesso/auth/RequireAuth";
 import { useAuth } from "./features/acesso/auth/useAuth";
 
 import { LoginPage } from "./features/acesso/pages/LoginPage";
-import { InicioPage } from "./features/acesso/pages/InicioPage";
 import { ModelosEquipamentoPage } from "./features/equipamento/pages/ModelosEquipamentoPage";
 import { UnidadesEquipamentoPage } from "./features/equipamento/pages/UnidadesEquipamentoPage";
 import { ClientesPage } from "./features/cliente/pages/ClientesPage";
 import { DevolucoesPage } from "./features/devolucao/pages/DevolucoesPage";
 import { FaturamentoPage } from "./features/faturamento/pages/FaturamentoPage";
 import { ManutencaoPage } from "./features/manutencao/pages/ManutencaoPage";
+import { DashboardPage } from "./features/dashboard/pages/DashboardPage";
 
 import { Icone } from "./shared/components/Icone";
 import type { NomeIcone } from "./shared/components/Icone";
@@ -223,7 +223,7 @@ function LayoutZipLoc() {
             <ItemNavegacao
               destino="/devolucoes"
               rotulo="Devoluções"
-              icone="catalogo" // Substitua por "devolucoes" se o ícone existir no seu arquivo Icone.tsx
+              icone="catalogo" 
               recolhida={recolhida}
             />
           )}
@@ -232,7 +232,7 @@ function LayoutZipLoc() {
             <ItemNavegacao
               destino="/faturamento"
               rotulo="Faturamento"
-              icone="catalogo" // Substitua por "financeiro" ou "fatura" se o ícone existir
+              icone="catalogo" 
               recolhida={recolhida}
             />
           )}
@@ -241,7 +241,7 @@ function LayoutZipLoc() {
             <ItemNavegacao
               destino="/manutencao"
               rotulo="Manutenção"
-              icone="catalogo" // Substitua por "ferramenta" ou "manutencao" se o ícone existir
+              icone="catalogo" 
               recolhida={recolhida}
             />
           )}
@@ -306,7 +306,7 @@ export default function App() {
               </RequireAuth>
             }
           >
-            <Route index element={<InicioPage />} />
+            <Route index element={<DashboardPage />} />
 
             <Route
               path="/equipamentos"
