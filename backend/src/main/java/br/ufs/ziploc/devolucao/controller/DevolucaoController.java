@@ -26,7 +26,7 @@ public class DevolucaoController {
     private final LocadoraApi locadoraApi;
     
     @PostMapping
-    @PreAuthorize("hasRole('ATENDENTE')")
+    @PreAuthorize("hasAnyRole('TECNICO', 'GERENTE')")
     public ResponseEntity<DevolucaoDto> registrar(@Valid @RequestBody RegistrarDevolucaoDto request, Authentication authentication) {
        
         Long locadoraId = locadoraApi.obterParametros().id();

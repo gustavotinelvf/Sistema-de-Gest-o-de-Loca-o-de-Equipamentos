@@ -12,7 +12,7 @@ import "../../cliente/pages/ClientesPage.css";
 export function DevolucoesPage() {
   const { sessao } = useAuth();
   const podeDevolver =
-    sessao?.perfil === "ATENDENTE" || sessao?.perfil === "GERENTE";
+    sessao?.perfil === "TECNICO" || sessao?.perfil === "GERENTE";
 
   const [contratos, setContratos] = useState<ContratoListagem[]>([]);
   const [carregando, setCarregando] = useState(false);
