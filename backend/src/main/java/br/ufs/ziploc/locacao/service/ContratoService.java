@@ -1,5 +1,6 @@
 package br.ufs.ziploc.locacao.service;
 
+import br.ufs.ziploc.acesso.api.LocadoraApi;
 import br.ufs.ziploc.equipamento.api.UnidadeApi;
 import br.ufs.ziploc.equipamento.api.UnidadeInfo;
 import br.ufs.ziploc.locacao.api.ContratoApi;
@@ -9,6 +10,7 @@ import br.ufs.ziploc.locacao.api.ItemContratoPrazo;
 import br.ufs.ziploc.locacao.domain.Contrato;
 import br.ufs.ziploc.locacao.domain.ItemContrato;
 import br.ufs.ziploc.locacao.domain.StatusContrato;
+import br.ufs.ziploc.locacao.dto.ContratoListagemResponse;
 import br.ufs.ziploc.locacao.dto.ContratoResponse;
 import br.ufs.ziploc.locacao.repository.ContratoRepository;
 import br.ufs.ziploc.locacao.repository.ItemContratoRepository;
@@ -19,6 +21,7 @@ import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -27,6 +30,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -39,6 +44,7 @@ public class ContratoService implements ContratoApi {
     private final ItemContratoRepository itemContratoRepository;
     private final UnidadeApi unidadeApi;
     private final EntityManager entityManager;
+    private final LocadoraApi locadoraApi;
 
     /**
      * Retirada: PLANEJADO → ATIVO.
@@ -103,6 +109,7 @@ public class ContratoService implements ContratoApi {
         for (ItemContrato item : contrato.getItens()) {
             diariasPorDia = diariasPorDia.add(item.getValorDiariaContratada());
         }
+
         BigDecimal acrescimo = diariasPorDia.multiply(BigDecimal.valueOf(diasAdicionais)).setScale(2, RoundingMode.HALF_UP);
 
         contrato.prorrogar(novaDataFim, acrescimo);
@@ -123,10 +130,43 @@ public class ContratoService implements ContratoApi {
         return ContratoResponse.de(carregar(id));
     }
 
+    /** Lista contratos da locadora por status, ordenados pela data de início prevista e pelo ID. */
+    @Transactional(readOnly = true)
+    public List<ContratoListagemResponse> listar(StatusContrato status) {
+        Long locadoraId = Objects.requireNonNull(
+                locadoraApi.obterParametros().id(),
+                "O identificador da locadora é obrigatório."
+        );
+
+        if (locadoraId <= 0) {
+            throw new IllegalStateException("O identificador da locadora é inválido.");
+        }
+
+        List<Contrato> encontrados = status == null
+                ? contratos.findByLocadoraIdOrderByDataInicioPrevistaAscIdAsc(locadoraId)
+                : contratos.findByLocadoraIdAndStatusOrderByDataInicioPrevistaAscIdAsc(locadoraId, status);
+
+        return encontrados.stream().map(ContratoListagemResponse::de).toList();
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Optional<ContratoResumo> buscarContrato(Long contratoId) {
         return contratos.findById(contratoId).map(ContratoService::paraResumo);
+    }
+
+    /**
+     * Bloqueia o contrato da locadora antes do cálculo das multas.
+     * O bloqueio permanece até o fim da transação da devolução.
+     */
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<ContratoResumo> buscarContratoParaDevolucao(
+            Long itemContratoId, Long locadoraId) {
+
+        return contratos
+                .findByItemContratoIdAndLocadoraIdForUpdate(itemContratoId, locadoraId)
+                .map(ContratoService::paraResumo);
     }
 
     @Override

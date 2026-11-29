@@ -78,4 +78,10 @@ public class FaturaService {
         return FaturaDto.recebimentoFatura(fatura);
 
     }
+
+    public java.util.List<FaturaDto> listar() {
+        return faturaRepository.findAll().stream()
+                .map(FaturaDto::recebimentoFatura)
+                .toList();
+    }
 }

@@ -1,5 +1,7 @@
 package br.ufs.ziploc.locacao.controller;
 
+import br.ufs.ziploc.locacao.domain.StatusSolicitacao;
+import br.ufs.ziploc.locacao.dto.AnaliseSolicitacaoResponse;
 import br.ufs.ziploc.locacao.dto.AprovacaoRequest;
 import br.ufs.ziploc.locacao.dto.ContratoDTO;
 import br.ufs.ziploc.locacao.dto.JustificativaRequest;
@@ -7,6 +9,7 @@ import br.ufs.ziploc.locacao.dto.RegistrarSolicitacaoRequest;
 import br.ufs.ziploc.locacao.dto.ReprovacaoRequest;
 import br.ufs.ziploc.locacao.dto.SolicitacaoDTO;
 import br.ufs.ziploc.locacao.dto.SolicitacaoResponse;
+import br.ufs.ziploc.locacao.dto.SolicitacaoResumo;
 import br.ufs.ziploc.locacao.service.SolicitacaoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +19,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/solicitacoes")
@@ -31,10 +36,22 @@ public class SolicitacaoController {
         return ResponseEntity.created(ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").build(criada.id())).body(criada);
     }
 
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ATENDENTE', 'GERENTE')")
+    public ResponseEntity<List<SolicitacaoResumo>> listar(@RequestParam(required = false) StatusSolicitacao status) {
+        return ResponseEntity.ok(solicitacaoService.listar(status));
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ATENDENTE', 'GERENTE')")
     public ResponseEntity<SolicitacaoResponse> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(solicitacaoService.buscar(id));
+    }
+
+    @GetMapping("/{id}/analise")
+    @PreAuthorize("hasRole('GERENTE')")
+    public ResponseEntity<AnaliseSolicitacaoResponse> analisar(@PathVariable Long id) {
+        return ResponseEntity.ok(solicitacaoService.analisar(id));
     }
 
     @PostMapping("/{id}/cancelamento")

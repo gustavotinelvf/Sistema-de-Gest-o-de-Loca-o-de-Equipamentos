@@ -30,7 +30,7 @@ public class ManutencaoController {
     private final LocadoraApi locadoraApi;
 
     @PostMapping
-    @PreAuthorize("hasRole('TECNICO')")
+    @PreAuthorize("hasAnyRole('TECNICO', 'GERENTE')")
     public ResponseEntity<ManutencaoDto> iniciar(@Valid @RequestBody IniciarManutencaoRequest request,
                                                  Authentication autenticacao) {
         Long locadoraId = locadoraApi.obterParametros().id();
@@ -41,7 +41,7 @@ public class ManutencaoController {
     }
 
     @PostMapping("/{id}/conclusao")
-    @PreAuthorize("hasRole('TECNICO')")
+    @PreAuthorize("hasAnyRole('TECNICO', 'GERENTE')")
     public ResponseEntity<ManutencaoDto> concluir(@PathVariable("id") Long id,
                                                   @Valid @RequestBody ConcluirManutencaoRequest request) {
         return ResponseEntity.ok(manutencaoService.concluir(id, request.custoGerado(), request.justificativaAtraso()));

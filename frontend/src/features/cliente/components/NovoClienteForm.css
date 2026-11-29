@@ -1,0 +1,304 @@
+/* ==================================================
+   ZIPLOC — FORMULÁRIO DE CLIENTES
+   ================================================== */
+
+.cliente-form {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 1.5rem;
+
+  color: var(--texto);
+}
+
+/* SEÇÕES */
+
+.cliente-form__secao {
+  box-sizing: border-box;
+
+  min-width: 0;
+
+  margin: 0;
+
+  padding: 1.25rem;
+
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+
+  background: #110e15;
+}
+
+.cliente-form__secao legend {
+  padding: 0 0.65rem;
+
+  color: var(--roxo-claro);
+
+  font-family: var(--fonte-marca);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* ORGANIZAÇÃO DOS CAMPOS */
+
+.cliente-form__grade {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 1rem;
+}
+
+.cliente-form__campo {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 0.4rem;
+}
+
+.cliente-form__campo--inteiro {
+  grid-column: 1 / -1;
+}
+
+.cliente-form__campo label {
+  color: var(--texto);
+
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* INPUTS E SELECTS */
+
+.cliente-form__campo input,
+.cliente-form__campo select {
+  box-sizing: border-box;
+
+  width: 100%;
+
+  min-width: 0;
+  min-height: 44px;
+
+  padding: 0.65rem 0.85rem;
+
+  border: 1px solid #63536d;
+  border-radius: 8px;
+
+  background: #080609;
+  color: var(--texto);
+
+  font: inherit;
+  font-size: 0.875rem;
+
+  outline: none;
+
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.cliente-form__campo input::placeholder {
+  color: #9f90ab;
+
+  font-size: 0.8rem;
+}
+
+.cliente-form__campo input:focus,
+.cliente-form__campo select:focus {
+  border-color: var(--roxo);
+
+  box-shadow: 0 0 0 3px #ae00ff20;
+}
+
+.cliente-form__campo input[aria-invalid="true"],
+.cliente-form__campo select[aria-invalid="true"] {
+  border-color: var(--erro);
+}
+
+.cliente-form__campo input[aria-invalid="true"]:focus,
+.cliente-form__campo select[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px #ff9b9b20;
+}
+
+.cliente-form__campo input:disabled,
+.cliente-form__campo select:disabled {
+  background: #201529;
+
+  color: var(--texto-suave);
+
+  opacity: 0.75;
+
+  cursor: not-allowed;
+}
+
+/* CONSULTA DE CEP */
+
+.cliente-form__consulta-cep {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    auto;
+
+  align-items: center;
+
+  gap: 0.75rem;
+}
+
+.cliente-form__consulta-cep button {
+  min-height: 44px;
+
+  white-space: nowrap;
+
+  font-size: 0.85rem;
+}
+
+/* MENSAGENS */
+
+.cliente-form__erro-campo {
+  color: var(--erro);
+
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.cliente-form__erro-geral {
+  display: flex;
+  flex-direction: column;
+
+  gap: 0.35rem;
+
+  padding: 1rem;
+
+  border: 1px solid #79333e;
+  border-inline-start: 4px solid #fca5a5;
+  border-radius: 8px;
+
+  background: #35191e;
+  color: #fca5a5;
+
+  font-size: 0.85rem;
+
+  overflow-wrap: anywhere;
+}
+
+.cliente-form__aviso {
+  display: flex;
+  flex-direction: column;
+
+  gap: 0.3rem;
+
+  margin-top: 0.35rem;
+
+  padding: 0.85rem;
+
+  border: 1px solid #70551b;
+  border-inline-start: 4px solid #fcd34d;
+  border-radius: 8px;
+
+  background: #362b12;
+  color: #fcd34d;
+
+  font-size: 0.8rem;
+
+  overflow-wrap: anywhere;
+}
+
+.cliente-form__sucesso {
+  margin: 0.35rem 0 0;
+
+  color: var(--sucesso);
+
+  font-size: 0.8rem;
+}
+
+/* RODAPÉ */
+
+.cliente-form__rodape {
+  display: flex;
+  flex-wrap: wrap;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 1rem;
+
+  padding-top: 1rem;
+
+  border-top: 1px solid var(--borda);
+}
+
+.cliente-form__obrigatorios {
+  color: var(--texto-suave);
+
+  font-size: 0.75rem;
+}
+
+.cliente-form__acoes {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  justify-content: flex-end;
+
+  gap: 0.65rem;
+}
+
+.cliente-form__acoes button {
+  min-height: 44px;
+
+  padding-inline: 1.15rem;
+
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.cliente-form__cancelar {
+  border-color: #51435c;
+
+  background: #211a28;
+  color: var(--texto-suave);
+}
+
+.cliente-form__cancelar:hover:not(:disabled) {
+  border-color: #81718d;
+
+  background: #31253c;
+  color: var(--branco);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+  .cliente-form__grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cliente-form__secao {
+    padding: 1rem;
+  }
+
+  .cliente-form__consulta-cep {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cliente-form__rodape {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .cliente-form__acoes button {
+    flex: 1;
+  }
+}
+
+/* ACESSIBILIDADE */
+
+@media (prefers-reduced-motion: reduce) {
+  .cliente-form__campo input,
+  .cliente-form__campo select {
+    transition: none;
+  }
+}

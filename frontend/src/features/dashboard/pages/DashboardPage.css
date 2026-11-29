@@ -1,0 +1,231 @@
+.dashboard__erro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #713039;
+  border-radius: 8px;
+  background: #35191e;
+  color: var(--erro);
+}
+
+.dashboard__erro p {
+  margin: 0;
+}
+
+.dashboard__grafico-painel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 24rem;
+  min-width: 0;
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+
+.dashboard__grafico-painel h3 {
+  margin: 0 0 0.75rem;
+  color: var(--texto);
+  font-size: 1rem;
+}
+
+.dashboard__filtros-globais {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+
+.dashboard__filtros-globais h2 {
+  margin: 0;
+  color: var(--texto);
+  font-size: 1rem;
+}
+
+.dashboard__filtros-data,
+.dashboard__datas,
+.dashboard__atalhos-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dashboard__filtros-data {
+  align-items: end;
+}
+
+.dashboard__datas label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.dashboard__datas input {
+  min-width: 9rem;
+  padding: 0.4rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #110e15;
+  color: var(--texto);
+}
+
+.dashboard__atalhos-periodo button {
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #21182a;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.dashboard__atalhos-periodo button[aria-pressed="true"] {
+  border-color: #ae00ff;
+  background: #392b43;
+}
+
+.dashboard__graficos-estoque {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.dashboard__graficos-estoque > .dashboard__grafico-painel {
+  height: auto;
+  min-height: 26rem;
+  margin-top: 0;
+}
+
+.dashboard__graficos-estoque .dashboard__grafico {
+  min-height: 16rem;
+}
+
+.dashboard__graficos-estoque .dashboard__treemap-canvas {
+  height: 17rem;
+  min-height: 17rem;
+}
+
+.dashboard__grafico {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+.dashboard__grafico-categorias-painel {
+  height: auto;
+  min-height: 15rem;
+}
+
+.dashboard__grafico-descricao {
+  margin: 0 0 0.75rem;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.dashboard__treemap {
+  width: 100%;
+}
+
+.dashboard__treemap-canvas {
+  width: 100%;
+  height: 24rem;
+  min-height: 18rem;
+}
+
+.dashboard__treemap-voltar {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: #21182a;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.dashboard__treemap-voltar:hover {
+  border-color: #df9cff;
+  background: #2a1b35;
+}
+
+.dashboard__treemap-voltar:focus-visible {
+  outline: 2px solid #df9cff;
+  outline-offset: 2px;
+}
+
+.dashboard__treemap-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.dashboard__treemap-legenda-titulo {
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+}
+
+.dashboard__treemap-legenda ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  color: var(--texto);
+  font-size: 0.8rem;
+  list-style: none;
+}
+
+.dashboard__treemap-legenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dashboard__treemap-cor {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+}
+
+.dashboard__grafico-mensagem,
+.dashboard__grafico-vazio {
+  margin: 0 0 0.75rem;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 640px) {
+  .dashboard__grafico-painel {
+    height: 21rem;
+    padding: 0.75rem;
+  }
+
+  .dashboard__treemap-canvas {
+    height: 20rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .dashboard__graficos-estoque {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard__graficos-estoque .dashboard__treemap-canvas {
+    height: 19rem;
+    min-height: 17rem;
+  }
+}
