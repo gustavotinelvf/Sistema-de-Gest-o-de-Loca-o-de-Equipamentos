@@ -81,6 +81,7 @@ describe("obterIndicadoresUnidades", () => {
     expect(indicadores.porCategoria).toEqual([
       {
         categoria: "Projetores",
+        total: 3,
         DISPONIVEL: 1,
         LOCADA: 1,
         EM_VISTORIA: 1,
@@ -89,6 +90,7 @@ describe("obterIndicadoresUnidades", () => {
       },
       {
         categoria: "Áudio",
+        total: 1,
         DISPONIVEL: 0,
         LOCADA: 1,
         EM_VISTORIA: 0,

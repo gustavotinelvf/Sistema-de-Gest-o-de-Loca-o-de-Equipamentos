@@ -167,14 +167,14 @@ function BlocoEstoque() {
           <div
             className="dashboard__grafico-categorias"
             style={{
-              height: `${Math.max(240, indicadores.porCategoria.length * 52)}px`,
+              height: `${Math.max(300, indicadores.porCategoria.length * 50 + 52)}px`,
             }}
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={indicadores.porCategoria}
                 layout="vertical"
-                margin={{ top: 4, right: 20, bottom: 4, left: 4 }}
+                margin={{ top: 4, right: 44, bottom: 4, left: 4 }}
                 barCategoryGap="18%"
               >
                 <CartesianGrid
@@ -185,16 +185,17 @@ function BlocoEstoque() {
                 <XAxis
                   type="number"
                   allowDecimals={false}
-                  tick={{ fill: "#c0b4c9", fontSize: 12 }}
+                  domain={[0, "dataMax + 8"]}
+                  tick={{ fill: "#e5dce9", fontSize: 13 }}
                   axisLine={{ stroke: "#81718d" }}
                   tickLine={{ stroke: "#81718d" }}
                 />
                 <YAxis
                   type="category"
                   dataKey="categoria"
-                  width={122}
+                  width={142}
                   interval={0}
-                  tick={{ fill: "#f7f2fa", fontSize: 12 }}
+                  tick={{ fill: "#f7f2fa", fontSize: 13 }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -209,27 +210,38 @@ function BlocoEstoque() {
                   labelStyle={{ color: "#df9cff" }}
                 />
                 <Legend
-                  wrapperStyle={{ color: "#f7f2fa", fontSize: 12 }}
+                  align="left"
+                  verticalAlign="top"
+                  height={42}
+                  iconSize={12}
+                  wrapperStyle={{
+                    color: "#f7f2fa",
+                    fontSize: 13,
+                    paddingBottom: 8,
+                  }}
                 />
                 <Bar
                   dataKey="DISPONIVEL"
                   name="Disponíveis"
                   stackId="unidades"
-                  fill="#a855f7"
+                  fill="#22c55e"
+                  maxBarSize={32}
                   isAnimationActive={false}
                 />
                 <Bar
                   dataKey="LOCADA"
                   name="Locadas"
                   stackId="unidades"
-                  fill="#7c3aed"
+                  fill="#a855f7"
+                  maxBarSize={32}
                   isAnimationActive={false}
                 />
                 <Bar
                   dataKey="EM_VISTORIA"
                   name="Em vistoria"
                   stackId="unidades"
-                  fill="#d946ef"
+                  fill="#facc15"
+                  maxBarSize={32}
                   isAnimationActive={false}
                 />
                 <Bar
@@ -237,6 +249,7 @@ function BlocoEstoque() {
                   name="Em manutenção"
                   stackId="unidades"
                   fill="#f97316"
+                  maxBarSize={32}
                   isAnimationActive={false}
                 />
                 <Bar
@@ -244,8 +257,17 @@ function BlocoEstoque() {
                   name="Indisponíveis"
                   stackId="unidades"
                   fill="#64748b"
+                  maxBarSize={32}
                   isAnimationActive={false}
-                />
+                >
+                  <LabelList
+                    dataKey="total"
+                    position="right"
+                    offset={8}
+                    fill="#f7f2fa"
+                    fontSize={13}
+                  />
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>

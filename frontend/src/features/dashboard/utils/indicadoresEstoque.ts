@@ -7,6 +7,7 @@ export interface QuantidadeUnidadesPorStatus {
 
 export interface QuantidadeUnidadesPorCategoria {
   categoria: string;
+  total: number;
   DISPONIVEL: number;
   LOCADA: number;
   EM_VISTORIA: number;
@@ -44,6 +45,7 @@ export function obterIndicadoresUnidades(
   for (const unidade of unidadesAtivas) {
     const quantidade = categorias.get(unidade.categoria) ?? {
       categoria: unidade.categoria,
+      total: 0,
       DISPONIVEL: 0,
       LOCADA: 0,
       EM_VISTORIA: 0,
@@ -59,11 +61,16 @@ export function obterIndicadoresUnidades(
       (total, { status }) => total + categoria[status],
       0,
     );
-  const porCategoria = Array.from(categorias.values()).sort(
-    (a, b) =>
-      totalPorCategoria(b) - totalPorCategoria(a) ||
-      a.categoria.localeCompare(b.categoria, "pt-BR"),
-  );
+  const porCategoria = Array.from(categorias.values())
+    .map((categoria) => ({
+      ...categoria,
+      total: totalPorCategoria(categoria),
+    }))
+    .sort(
+      (a, b) =>
+        b.total - a.total ||
+        a.categoria.localeCompare(b.categoria, "pt-BR"),
+    );
 
   return {
     totalAtivas: unidadesAtivas.length,
