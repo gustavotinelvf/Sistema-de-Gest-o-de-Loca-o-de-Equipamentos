@@ -12,7 +12,9 @@ import "../../cliente/pages/ClientesPage.css";
 export function DevolucoesPage() {
   const { sessao } = useAuth();
   const podeDevolver =
-    sessao?.perfil === "TECNICO" || sessao?.perfil === "GERENTE";
+    sessao?.perfil === "TECNICO" ||
+    sessao?.perfil === "GERENTE" ||
+    sessao?.perfil === "FINANCEIRO";
 
   const [contratos, setContratos] = useState<ContratoListagem[]>([]);
   const [carregando, setCarregando] = useState(false);
@@ -86,7 +88,8 @@ export function DevolucoesPage() {
           <h1>Devoluções</h1>
           <p>
             Selecione um contrato ativo para registrar a devolução dos
-            equipamentos.
+            equipamentos. A fatura é gerada automaticamente após a devolução do
+            último item.
           </p>
         </div>
         <button
@@ -242,9 +245,19 @@ export function DevolucoesPage() {
           itemContratoId={itemParaDevolver}
           aoFechar={() => setItemParaDevolver(null)}
           aoSucesso={(dev) => {
+            const devolucaoFinal =
+              detalhe !== null &&
+              detalhe.itens.filter((item) => !item.dataDevolucaoReal)
+                .length === 1 &&
+              detalhe.itens.some(
+                (item) =>
+                  item.id === dev.itemContratoId && !item.dataDevolucaoReal,
+              );
             setItemParaDevolver(null);
             setNotificacao({
-              texto: `Devolução do item #${dev.itemContratoId} registrada!`,
+              texto: devolucaoFinal
+                ? `Devolução do item #${dev.itemContratoId} registrada. A fatura do contrato #${contratoSelecionadoId} foi gerada e está disponível em Faturamento.`
+                : `Devolução do item #${dev.itemContratoId} registrada!`,
               tipo: "sucesso",
             });
             if (contratoSelecionadoId) {
