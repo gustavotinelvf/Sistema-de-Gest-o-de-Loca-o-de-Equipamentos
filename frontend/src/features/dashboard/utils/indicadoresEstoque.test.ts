@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import type { UnidadeEquipamento } from "../../equipamento/types";
-import { obterIndicadoresUnidades } from "./indicadoresEstoque";
+import {
+  obterDadosTreemapEstoque,
+  obterIndicadoresUnidades,
+} from "./indicadoresEstoque";
 
 const esperados = [
   { status: "DISPONIVEL", rotulo: "Disponíveis", quantidade: 635 },
@@ -96,6 +99,33 @@ describe("obterIndicadoresUnidades", () => {
         EM_VISTORIA: 0,
         EM_MANUTENCAO: 0,
         INDISPONIVEL: 0,
+      },
+    ]);
+  });
+
+  it("cria nós de treemap para cada status com unidades", () => {
+    const indicadores = obterIndicadoresUnidades([
+      criarUnidade(1, true, "DISPONIVEL", "Projetores"),
+      criarUnidade(2, true, "LOCADA", "Projetores"),
+      criarUnidade(3, false, "INDISPONIVEL", "Projetores"),
+    ]);
+
+    expect(obterDadosTreemapEstoque(indicadores.porCategoria)).toEqual([
+      {
+        name: "Projetores",
+        fill: "#3d2c4a",
+        children: [
+          {
+            name: "Disponíveis",
+            quantidade: 1,
+            fill: "#22c55e",
+          },
+          {
+            name: "Locadas",
+            quantidade: 1,
+            fill: "#a855f7",
+          },
+        ],
       },
     ]);
   });

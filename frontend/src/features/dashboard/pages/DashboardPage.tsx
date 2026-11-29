@@ -1,15 +1,22 @@
+import { useMemo } from "react";
+
 import { useAuth } from "../../acesso/auth/useAuth";
 import { useUnidadesEquipamento } from "../../equipamento/hooks/useEquipamentos";
 import { Indicador } from "../../../shared/components/Indicador";
 import type { Perfil } from "../../../shared/api/sessao";
-import { obterIndicadoresUnidades } from "../utils/indicadoresEstoque";
+import {
+  obterDadosTreemapEstoque,
+  obterIndicadoresUnidades,
+  STATUS_TREEMAP,
+} from "../utils/indicadoresEstoque";
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   LabelList,
   ResponsiveContainer,
+  Treemap,
+  type TreemapNode,
   Tooltip,
   XAxis,
   YAxis,
@@ -23,9 +30,81 @@ const PERFIS_COM_ACESSO_A_UNIDADES: readonly Perfil[] = [
   "TECNICO",
 ];
 
+const formatador = new Intl.NumberFormat("pt-BR");
+
+function renderizarTileTreemap(node: TreemapNode) {
+  const fill =
+    typeof node.fill === "string" ? node.fill : "#3d2c4a";
+  const temDetalhamento = Boolean(node.children?.length);
+  const exibirNome = node.width >= 68 && node.height >= 34;
+  const exibirQuantidade = node.width >= 100 && node.height >= 58;
+
+  return (
+    <g
+      role={temDetalhamento ? "button" : "img"}
+      tabIndex={temDetalhamento ? 0 : undefined}
+      aria-label={`${node.name}: ${formatador.format(node.value)} unidades${
+        temDetalhamento ? ". Ative para ver os status." : ""
+      }`}
+      onKeyDown={(event) => {
+        if (
+          temDetalhamento &&
+          (event.key === "Enter" || event.key === " ")
+        ) {
+          event.preventDefault();
+          event.currentTarget.dispatchEvent(
+            new MouseEvent("click", { bubbles: true }),
+          );
+        }
+      }}
+    >
+      <rect
+        x={node.x}
+        y={node.y}
+        width={node.width}
+        height={node.height}
+        fill={fill}
+        stroke="#110e15"
+        strokeWidth={3}
+        rx={4}
+      />
+      {exibirNome && (
+        <text
+          x={node.x + 12}
+          y={node.y + 22}
+          fill="#ffffff"
+          fontSize={node.depth === 1 ? 14 : 12}
+          fontWeight={600}
+          pointerEvents="none"
+        >
+          {node.name}
+        </text>
+      )}
+      {exibirQuantidade && (
+        <text
+          x={node.x + 12}
+          y={node.y + 42}
+          fill="#f3e8ff"
+          fontSize={12}
+          pointerEvents="none"
+        >
+          {formatador.format(node.value)} un.
+        </text>
+      )}
+    </g>
+  );
+}
+
 function BlocoEstoque() {
   const consulta = useUnidadesEquipamento();
-  const indicadores = obterIndicadoresUnidades(consulta.dados ?? []);
+  const indicadores = useMemo(
+    () => obterIndicadoresUnidades(consulta.dados ?? []),
+    [consulta.dados],
+  );
+  const dadosTreemap = useMemo(
+    () => obterDadosTreemapEstoque(indicadores.porCategoria),
+    [indicadores.porCategoria],
+  );
 
   function valorIndicador(valor: number) {
     if (consulta.carregando) return "…";
@@ -148,9 +227,11 @@ function BlocoEstoque() {
         aria-labelledby="dashboard-grafico-categorias"
         aria-busy={consulta.carregando}
       >
-        <h3 id="dashboard-grafico-categorias">
-          Estoque por categoria e status
-        </h3>
+        <h3 id="dashboard-grafico-categorias">Concentração por categoria</h3>
+        <p className="dashboard__grafico-descricao">
+          O tamanho de cada bloco representa unidades ativas. Selecione uma
+          categoria para ver sua divisão por status.
+        </p>
         {consulta.carregando ? (
           <p className="dashboard__grafico-mensagem" role="status">
             Carregando gráfico…
@@ -165,42 +246,23 @@ function BlocoEstoque() {
           </p>
         ) : (
           <div
-            className="dashboard__grafico-categorias"
-            style={{
-              height: `${Math.max(300, indicadores.porCategoria.length * 50 + 52)}px`,
-            }}
+            className="dashboard__treemap"
+            role="group"
+            aria-label="Treemap de unidades ativas por categoria e status"
           >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={indicadores.porCategoria}
-                layout="vertical"
-                margin={{ top: 4, right: 44, bottom: 4, left: 4 }}
-                barCategoryGap="18%"
+              <Treemap
+                data={dadosTreemap}
+                dataKey="quantidade"
+                nameKey="name"
+                type="nest"
+                aspectRatio={1.6}
+                nodeGap={3}
+                nodeInset={5}
+                content={renderizarTileTreemap}
+                isAnimationActive={false}
               >
-                <CartesianGrid
-                  stroke="#392b43"
-                  horizontal={false}
-                  vertical
-                />
-                <XAxis
-                  type="number"
-                  allowDecimals={false}
-                  domain={[0, "dataMax + 8"]}
-                  tick={{ fill: "#e5dce9", fontSize: 13 }}
-                  axisLine={{ stroke: "#81718d" }}
-                  tickLine={{ stroke: "#81718d" }}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="categoria"
-                  width={142}
-                  interval={0}
-                  tick={{ fill: "#f7f2fa", fontSize: 13 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
                 <Tooltip
-                  cursor={{ fill: "#ae00ff1a" }}
                   contentStyle={{
                     backgroundColor: "#110e15",
                     border: "1px solid #392b43",
@@ -209,67 +271,27 @@ function BlocoEstoque() {
                   }}
                   labelStyle={{ color: "#df9cff" }}
                 />
-                <Legend
-                  align="left"
-                  verticalAlign="top"
-                  height={42}
-                  iconSize={12}
-                  wrapperStyle={{
-                    color: "#f7f2fa",
-                    fontSize: 13,
-                    paddingBottom: 8,
-                  }}
-                />
-                <Bar
-                  dataKey="DISPONIVEL"
-                  name="Disponíveis"
-                  stackId="unidades"
-                  fill="#22c55e"
-                  maxBarSize={32}
-                  isAnimationActive={false}
-                />
-                <Bar
-                  dataKey="LOCADA"
-                  name="Locadas"
-                  stackId="unidades"
-                  fill="#a855f7"
-                  maxBarSize={32}
-                  isAnimationActive={false}
-                />
-                <Bar
-                  dataKey="EM_VISTORIA"
-                  name="Em vistoria"
-                  stackId="unidades"
-                  fill="#facc15"
-                  maxBarSize={32}
-                  isAnimationActive={false}
-                />
-                <Bar
-                  dataKey="EM_MANUTENCAO"
-                  name="Em manutenção"
-                  stackId="unidades"
-                  fill="#f97316"
-                  maxBarSize={32}
-                  isAnimationActive={false}
-                />
-                <Bar
-                  dataKey="INDISPONIVEL"
-                  name="Indisponíveis"
-                  stackId="unidades"
-                  fill="#64748b"
-                  maxBarSize={32}
-                  isAnimationActive={false}
-                >
-                  <LabelList
-                    dataKey="total"
-                    position="right"
-                    offset={8}
-                    fill="#f7f2fa"
-                    fontSize={13}
-                  />
-                </Bar>
-              </BarChart>
+              </Treemap>
             </ResponsiveContainer>
+          </div>
+        )}
+        {!consulta.carregando && !consulta.erro && dadosTreemap.length > 0 && (
+          <div className="dashboard__treemap-legenda" aria-label="Legenda">
+            <span className="dashboard__treemap-legenda-titulo">
+              Cores dos status ao abrir uma categoria:
+            </span>
+            <ul>
+              {STATUS_TREEMAP.map(({ status, rotulo, cor }) => (
+                <li key={status}>
+                  <span
+                    className="dashboard__treemap-cor"
+                    style={{ backgroundColor: cor }}
+                    aria-hidden="true"
+                  />
+                  {rotulo}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </section>

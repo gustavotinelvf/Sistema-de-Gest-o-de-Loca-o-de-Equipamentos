@@ -24,12 +24,38 @@ export interface IndicadoresUnidades {
 }
 
 const STATUS_UNIDADES = [
-  { status: "DISPONIVEL", rotulo: "Disponíveis" },
-  { status: "LOCADA", rotulo: "Locadas" },
-  { status: "EM_VISTORIA", rotulo: "Em vistoria" },
-  { status: "EM_MANUTENCAO", rotulo: "Em manutenção" },
-  { status: "INDISPONIVEL", rotulo: "Indisponíveis" },
+  { status: "DISPONIVEL", rotulo: "Disponíveis", cor: "#22c55e" },
+  { status: "LOCADA", rotulo: "Locadas", cor: "#a855f7" },
+  { status: "EM_VISTORIA", rotulo: "Em vistoria", cor: "#facc15" },
+  { status: "EM_MANUTENCAO", rotulo: "Em manutenção", cor: "#f97316" },
+  { status: "INDISPONIVEL", rotulo: "Indisponíveis", cor: "#64748b" },
 ] as const;
+
+export const STATUS_TREEMAP = STATUS_UNIDADES;
+
+export interface NoTreemapEstoque {
+  name: string;
+  quantidade?: number;
+  fill: string;
+  children?: NoTreemapEstoque[];
+  [key: string]: string | number | NoTreemapEstoque[] | undefined;
+}
+
+export function obterDadosTreemapEstoque(
+  categorias: readonly QuantidadeUnidadesPorCategoria[],
+): NoTreemapEstoque[] {
+  return categorias.map((categoria) => ({
+    name: categoria.categoria,
+    fill: "#3d2c4a",
+    children: STATUS_UNIDADES.flatMap(({ status, rotulo, cor }) => {
+      const quantidade = categoria[status];
+
+      return quantidade > 0
+        ? [{ name: rotulo, quantidade, fill: cor }]
+        : [];
+    }),
+  }));
+}
 
 export function obterIndicadoresUnidades(
   unidades: readonly UnidadeEquipamento[],

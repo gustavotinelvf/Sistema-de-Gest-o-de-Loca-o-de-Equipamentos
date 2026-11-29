@@ -46,9 +46,52 @@
   min-height: 15rem;
 }
 
-.dashboard__grafico-categorias {
+.dashboard__grafico-descricao {
+  margin: 0 0 0.75rem;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.dashboard__treemap {
   width: 100%;
-  min-height: 15rem;
+  height: 24rem;
+  min-height: 18rem;
+}
+
+.dashboard__treemap-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.dashboard__treemap-legenda-titulo {
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+}
+
+.dashboard__treemap-legenda ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  color: var(--texto);
+  font-size: 0.8rem;
+  list-style: none;
+}
+
+.dashboard__treemap-legenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dashboard__treemap-cor {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
 }
 
 .dashboard__grafico-mensagem,
@@ -62,5 +105,9 @@
   .dashboard__grafico-painel {
     height: 21rem;
     padding: 0.75rem;
+  }
+
+  .dashboard__treemap {
+    height: 20rem;
   }
 }
