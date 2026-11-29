@@ -35,6 +35,67 @@
   font-size: 1rem;
 }
 
+.dashboard__filtros-globais {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+
+.dashboard__filtros-globais h2 {
+  margin: 0;
+  color: var(--texto);
+  font-size: 1rem;
+}
+
+.dashboard__filtros-data,
+.dashboard__datas,
+.dashboard__atalhos-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dashboard__filtros-data {
+  align-items: end;
+}
+
+.dashboard__datas label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+
+.dashboard__datas input {
+  min-width: 9rem;
+  padding: 0.4rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #110e15;
+  color: var(--texto);
+}
+
+.dashboard__atalhos-periodo button {
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #21182a;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.dashboard__atalhos-periodo button[aria-pressed="true"] {
+  border-color: #ae00ff;
+  background: #392b43;
+}
+
 .dashboard__graficos-estoque {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

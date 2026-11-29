@@ -9,9 +9,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Perfil } from "../../../shared/api/sessao";
 import type { UnidadeEquipamento } from "../../equipamento/types";
+import { listarFaturas } from "../../faturamento/api/faturamentoApi";
 import { useAuth } from "../../acesso/auth/useAuth";
 import { useUnidadesEquipamento } from "../../equipamento/hooks/useEquipamentos";
 import { listarSolicitacoes } from "../../locacao/api/solicitacaoApi";
+import { obterPeriodoPredefinido } from "../utils/solicitacoesPorPeriodo";
 import { DashboardPage } from "./DashboardPage";
 
 vi.mock("../../acesso/auth/useAuth", () => ({
@@ -19,6 +21,9 @@ vi.mock("../../acesso/auth/useAuth", () => ({
 }));
 vi.mock("../../equipamento/hooks/useEquipamentos", () => ({
   useUnidadesEquipamento: vi.fn(),
+}));
+vi.mock("../../faturamento/api/faturamentoApi", () => ({
+  listarFaturas: vi.fn(),
 }));
 vi.mock("../../locacao/api/solicitacaoApi", () => ({
   listarSolicitacoes: vi.fn(),
@@ -87,6 +92,7 @@ describe("DashboardPage — indicadores de estoque", () => {
       recarregar,
     });
     vi.mocked(listarSolicitacoes).mockResolvedValue([]);
+    vi.mocked(listarFaturas).mockResolvedValue([]);
   });
 
   it("conta somente unidades ativas nos três cartões", () => {
@@ -100,6 +106,7 @@ describe("DashboardPage — indicadores de estoque", () => {
     verificarCartao(estoque, "Disponíveis agora", 1);
     verificarCartao(estoque, "Unidades locadas", 1);
     expect(useUnidadesEquipamento).toHaveBeenCalledTimes(1);
+    expect(listarFaturas).toHaveBeenCalledTimes(1);
   });
 
   it("mostra zero após uma consulta bem-sucedida sem unidades", () => {
@@ -157,6 +164,13 @@ describe("DashboardPage — indicadores de estoque", () => {
     ).toBeNull();
     expect(useUnidadesEquipamento).not.toHaveBeenCalled();
     expect(listarSolicitacoes).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("region", { name: "Recebimentos no período" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Período dos gráficos" }),
+    ).toBeInTheDocument();
+    expect(listarFaturas).toHaveBeenCalledTimes(1);
   });
 
   it("mostra o gráfico de solicitações para ATENDENTE", () => {
@@ -166,10 +180,34 @@ describe("DashboardPage — indicadores de estoque", () => {
 
     expect(
       screen.getByRole("region", {
-        name: "Solicitações criadas por semana",
+        name: "Solicitações por data",
       }),
     ).toBeInTheDocument();
     expect(listarSolicitacoes).toHaveBeenCalledTimes(1);
+    expect(listarFaturas).not.toHaveBeenCalled();
+  });
+
+  it("aplica os filtros globais por datas e atalhos", () => {
+    render(<DashboardPage />);
+    const filtros = screen.getByRole("region", {
+      name: "Período dos gráficos",
+    });
+
+    fireEvent.click(within(filtros).getByRole("button", { name: "7 dias" }));
+    const periodo7Dias = obterPeriodoPredefinido("7d");
+
+    expect(within(filtros).getByLabelText("De")).toHaveValue(periodo7Dias.inicio);
+    expect(within(filtros).getByLabelText("Até")).toHaveValue(periodo7Dias.fim);
+    expect(
+      within(filtros).getByRole("button", { name: "7 dias" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.change(within(filtros).getByLabelText("De"), {
+      target: { value: "2026-11-20" },
+    });
+    expect(
+      within(filtros).getByRole("button", { name: "7 dias" }),
+    ).toHaveAttribute("aria-pressed", "false");
   });
 
   it("permite tentar novamente quando a lista de solicitações falha", async () => {
@@ -179,7 +217,7 @@ describe("DashboardPage — indicadores de estoque", () => {
 
     render(<DashboardPage />);
     const grafico = screen.getByRole("region", {
-      name: "Solicitações criadas por semana",
+      name: "Solicitações por data",
     });
 
     expect(await within(grafico).findByRole("alert")).toHaveTextContent(
@@ -190,7 +228,7 @@ describe("DashboardPage — indicadores de estoque", () => {
     );
     await waitFor(() =>
       expect(within(grafico).getByRole("status")).toHaveTextContent(
-        "Nenhuma solicitação criada nas últimas oito semanas.",
+        "Nenhuma solicitação encontrada nesse período.",
       ),
     );
     expect(listarSolicitacoes).toHaveBeenCalledTimes(2);
