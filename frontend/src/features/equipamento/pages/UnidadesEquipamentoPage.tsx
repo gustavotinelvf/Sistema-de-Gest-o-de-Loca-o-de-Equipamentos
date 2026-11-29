@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 
 import { useAuth } from "../../acesso/auth/useAuth";
+import { Paginacao } from "../../../shared/components/Paginacao";
 
 import { Indicador } from "../../../shared/components/Indicador";
 import { Notificacao } from "../../../shared/components/Notificacao";
@@ -117,6 +118,8 @@ export function UnidadesEquipamentoPage() {
   const [categoria, setCategoria] = useState("");
   const [status, setStatus] = useState("");
   const [situacao, setSituacao] = useState("todos");
+  const [pagina, setPagina] = useState(0);
+  const [tamanho, setTamanho] = useState(10);
 
   const [cadastro, setCadastro] = useState<Cadastro | null>(null);
 
@@ -153,6 +156,13 @@ export function UnidadesEquipamentoPage() {
       correspondeSituacao
     );
   });
+
+  const totalPaginas = Math.ceil(unidadesFiltradas.length / tamanho);
+  const paginaAtual = Math.min(pagina, Math.max(totalPaginas - 1, 0));
+  const unidadesPaginadas = unidadesFiltradas.slice(
+    paginaAtual * tamanho,
+    (paginaAtual + 1) * tamanho,
+  );
 
   function notificar(texto: string, tipo: "sucesso" | "erro" = "sucesso") {
     setNotificacao({ texto, tipo });
@@ -398,7 +408,6 @@ export function UnidadesEquipamentoPage() {
         aria-labelledby="titulo-unidades"
       >
         <h2 id="titulo-unidades">Unidades cadastradas</h2>
-
         <p>
           A situação cadastral representa o vínculo administrativo da unidade. O
           status operacional representa sua condição de operação no sistema.
@@ -411,7 +420,10 @@ export function UnidadesEquipamentoPage() {
               type="search"
               placeholder="Modelo ou número de série"
               value={busca}
-              onChange={(event) => setBusca(event.target.value)}
+              onChange={(event) => {
+                setBusca(event.target.value);
+                setPagina(0);
+              }}
             />
           </label>
 
@@ -419,7 +431,10 @@ export function UnidadesEquipamentoPage() {
             Categoria
             <select
               value={categoria}
-              onChange={(event) => setCategoria(event.target.value)}
+              onChange={(event) => {
+                setCategoria(event.target.value);
+                setPagina(0);
+              }}
             >
               <option value="">Todas</option>
 
@@ -435,7 +450,10 @@ export function UnidadesEquipamentoPage() {
             Status operacional
             <select
               value={status}
-              onChange={(event) => setStatus(event.target.value)}
+              onChange={(event) => {
+                setStatus(event.target.value);
+                setPagina(0);
+              }}
             >
               <option value="">Todos</option>
 
@@ -451,7 +469,10 @@ export function UnidadesEquipamentoPage() {
             Situação cadastral
             <select
               value={situacao}
-              onChange={(event) => setSituacao(event.target.value)}
+              onChange={(event) => {
+                setSituacao(event.target.value);
+                setPagina(0);
+              }}
             >
               <option value="todos">Todas</option>
               <option value="ativas">Ativas</option>
@@ -468,6 +489,7 @@ export function UnidadesEquipamentoPage() {
                 setCategoria("");
                 setStatus("");
                 setSituacao("todos");
+                setPagina(0);
               }}
             >
               Limpar filtros
@@ -498,110 +520,125 @@ export function UnidadesEquipamentoPage() {
             </button>
           </div>
         ) : (
-          <div className="catalogo__tabela">
-            <table aria-labelledby="titulo-unidades">
-              <thead>
-                <tr>
-                  <th scope="col">Número de série</th>
-                  <th scope="col">Modelo</th>
-                  <th scope="col">Categoria</th>
-                  <th scope="col">Status operacional</th>
-                  <th scope="col">Situação cadastral</th>
-
-                  {podeGerenciar && <th scope="col">Ações</th>}
-                </tr>
-              </thead>
-
-              <tbody>
-                {unidadesFiltradas.length > 0 ? (
-                  unidadesFiltradas.map((unidade) => (
-                    <tr key={unidade.id}>
-                      <th scope="row" className="catalogo__numero-serie">
-                        {unidade.numeroSerie}
-                      </th>
-
-                      <td>{unidade.modeloNome}</td>
-
-                      <td>{unidade.categoria}</td>
-
-                      <td>
-                        <span
-                          className={`ziploc-status ${
-                            classesStatus[unidade.status]
-                          }`}
-                        >
-                          {rotulosStatus[unidade.status]}
-                        </span>
-                      </td>
-
-                      <td>
-                        <span
-                          className={`ziploc-status ${
-                            unidade.ativo
-                              ? "ziploc-status--sucesso"
-                              : "ziploc-status--perigo"
-                          }`}
-                        >
-                          {unidade.ativo ? "Ativa" : "Inativa"}
-                        </span>
-                      </td>
-
-                      {podeGerenciar && (
-                        <td>
-                          <div className="catalogo__acoes">
-                            <button
-                              type="button"
-                              disabled={bloqueado}
-                              aria-label={`Editar unidade ${unidade.numeroSerie}`}
-                              onClick={() =>
-                                abrirCadastro({
-                                  tipo: "edicao",
-                                  unidade,
-                                })
-                              }
-                            >
-                              Editar
-                            </button>
-
-                            <button
-                              type="button"
-                              className="catalogo__botao-secundario"
-                              disabled={
-                                bloqueado ||
-                                (unidade.ativo &&
-                                  unidade.status !== "DISPONIVEL")
-                              }
-                              aria-label={`${unidade.ativo ? "Inativar" : "Reativar"} unidade ${unidade.numeroSerie}`}
-                              onClick={() => setConfirmacao(unidade)}
-                            >
-                              {processandoId === unidade.id
-                                ? "Processando..."
-                                : unidade.ativo
-                                  ? "Inativar"
-                                  : "Reativar"}
-                            </button>
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                  ))
-                ) : (
+          <>
+            <div className="catalogo__tabela">
+              <table aria-labelledby="titulo-unidades">
+                <thead>
                   <tr>
-                    <td
-                      colSpan={podeGerenciar ? 6 : 5}
-                      className="catalogo__vazio"
-                    >
-                      <span role="status">
-                        {unidades.length > 0
-                          ? "Nenhuma unidade corresponde aos filtros."
-                          : "Nenhuma unidade cadastrada."}
-                      </span>
-                    </td>
+                    <th scope="col">Número de série</th>
+                    <th scope="col">Modelo</th>
+                    <th scope="col">Categoria</th>
+                    <th scope="col">Status operacional</th>
+                    <th scope="col">Situação cadastral</th>
+
+                    {podeGerenciar && <th scope="col">Ações</th>}
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+
+                <tbody>
+                  {unidadesFiltradas.length > 0 ? (
+                    unidadesPaginadas.map((unidade) => (
+                      <tr key={unidade.id}>
+                        <th scope="row" className="catalogo__numero-serie">
+                          {unidade.numeroSerie}
+                        </th>
+
+                        <td>{unidade.modeloNome}</td>
+
+                        <td>{unidade.categoria}</td>
+
+                        <td>
+                          <span
+                            className={`ziploc-status ${
+                              classesStatus[unidade.status]
+                            }`}
+                          >
+                            {rotulosStatus[unidade.status]}
+                          </span>
+                        </td>
+
+                        <td>
+                          <span
+                            className={`ziploc-status ${
+                              unidade.ativo
+                                ? "ziploc-status--sucesso"
+                                : "ziploc-status--perigo"
+                            }`}
+                          >
+                            {unidade.ativo ? "Ativa" : "Inativa"}
+                          </span>
+                        </td>
+
+                        {podeGerenciar && (
+                          <td>
+                            <div className="catalogo__acoes">
+                              <button
+                                type="button"
+                                disabled={bloqueado}
+                                aria-label={`Editar unidade ${unidade.numeroSerie}`}
+                                onClick={() =>
+                                  abrirCadastro({
+                                    tipo: "edicao",
+                                    unidade,
+                                  })
+                                }
+                              >
+                                Editar
+                              </button>
+
+                              <button
+                                type="button"
+                                className="catalogo__botao-secundario"
+                                disabled={
+                                  bloqueado ||
+                                  (unidade.ativo &&
+                                    unidade.status !== "DISPONIVEL")
+                                }
+                                aria-label={`${unidade.ativo ? "Inativar" : "Reativar"} unidade ${unidade.numeroSerie}`}
+                                onClick={() => setConfirmacao(unidade)}
+                              >
+                                {processandoId === unidade.id
+                                  ? "Processando..."
+                                  : unidade.ativo
+                                    ? "Inativar"
+                                    : "Reativar"}
+                              </button>
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td
+                        colSpan={podeGerenciar ? 6 : 5}
+                        className="catalogo__vazio"
+                      >
+                        <span role="status">
+                          {unidades.length > 0
+                            ? "Nenhuma unidade corresponde aos filtros."
+                            : "Nenhuma unidade cadastrada."}
+                        </span>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            {totalPaginas > 1 && (
+              <Paginacao
+                pagina={paginaAtual}
+                tamanho={tamanho}
+                totalRegistros={unidadesFiltradas.length}
+                totalPaginas={totalPaginas}
+                aoMudarPagina={setPagina}
+                aoMudarTamanho={(novoTamanho) => {
+                  setTamanho(novoTamanho);
+                  setPagina(0);
+                }}
+              />
+            )}
+          </>
         )}
       </section>
     </main>

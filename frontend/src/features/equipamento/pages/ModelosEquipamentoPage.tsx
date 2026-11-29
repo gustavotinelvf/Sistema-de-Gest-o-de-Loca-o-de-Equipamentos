@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 
 import { useAuth } from "../../acesso/auth/useAuth";
+import { Paginacao } from "../../../shared/components/Paginacao";
 
 import { Indicador } from "../../../shared/components/Indicador";
 import { Notificacao } from "../../../shared/components/Notificacao";
@@ -73,6 +74,8 @@ export function ModelosEquipamentoPage() {
 
   const [categoria, setCategoria] = useState("");
   const [situacao, setSituacao] = useState("todos");
+  const [pagina, setPagina] = useState(0);
+  const [tamanho, setTamanho] = useState(10);
 
   const [cadastro, setCadastro] = useState<Cadastro | null>(null);
 
@@ -99,6 +102,13 @@ export function ModelosEquipamentoPage() {
 
     return correspondeCategoria && correspondeSituacao;
   });
+
+  const totalPaginas = Math.ceil(modelosFiltrados.length / tamanho);
+  const paginaAtual = Math.min(pagina, Math.max(totalPaginas - 1, 0));
+  const modelosPaginados = modelosFiltrados.slice(
+    paginaAtual * tamanho,
+    (paginaAtual + 1) * tamanho,
+  );
 
   function notificar(texto: string, tipo: "sucesso" | "erro" = "sucesso") {
     setNotificacao({ texto, tipo });
@@ -321,7 +331,10 @@ export function ModelosEquipamentoPage() {
             Categoria
             <select
               value={categoria}
-              onChange={(event) => setCategoria(event.target.value)}
+              onChange={(event) => {
+                setCategoria(event.target.value);
+                setPagina(0);
+              }}
             >
               <option value="">Todas</option>
 
@@ -337,7 +350,10 @@ export function ModelosEquipamentoPage() {
             Situação cadastral
             <select
               value={situacao}
-              onChange={(event) => setSituacao(event.target.value)}
+              onChange={(event) => {
+                setSituacao(event.target.value);
+                setPagina(0);
+              }}
             >
               <option value="todos">Todos</option>
               <option value="ativos">Ativos</option>
@@ -352,6 +368,7 @@ export function ModelosEquipamentoPage() {
               onClick={() => {
                 setCategoria("");
                 setSituacao("todos");
+                setPagina(0);
               }}
             >
               Limpar filtros
@@ -389,26 +406,41 @@ export function ModelosEquipamentoPage() {
             </button>
           </div>
         ) : (
-          <TabelaModelosEquipamento
-            modelos={modelosFiltrados}
-            mensagemVazia={
-              modelos.length > 0
-                ? "Nenhum modelo corresponde aos filtros selecionados."
-                : "Nenhum modelo cadastrado."
-            }
-            aoEditar={
-              podeGerenciar
-                ? (modelo) =>
-                    abrirCadastro({
-                      tipo: "modelo",
-                      modelo,
-                    })
-                : undefined
-            }
-            aoAlterarSituacao={podeGerenciar ? setConfirmacao : undefined}
-            processandoId={processandoId}
-            bloqueado={bloqueado}
-          />
+          <>
+            <TabelaModelosEquipamento
+              modelos={modelosPaginados}
+              mensagemVazia={
+                modelos.length > 0
+                  ? "Nenhum modelo corresponde aos filtros selecionados."
+                  : "Nenhum modelo cadastrado."
+              }
+              aoEditar={
+                podeGerenciar
+                  ? (modelo) =>
+                      abrirCadastro({
+                        tipo: "modelo",
+                        modelo,
+                      })
+                  : undefined
+              }
+              aoAlterarSituacao={podeGerenciar ? setConfirmacao : undefined}
+              processandoId={processandoId}
+              bloqueado={bloqueado}
+            />
+            {totalPaginas > 1 && (
+              <Paginacao
+                pagina={paginaAtual}
+                tamanho={tamanho}
+                totalRegistros={modelosFiltrados.length}
+                totalPaginas={totalPaginas}
+                aoMudarPagina={setPagina}
+                aoMudarTamanho={(novoTamanho) => {
+                  setTamanho(novoTamanho);
+                  setPagina(0);
+                }}
+              />
+            )}
+          </>
         )}
       </section>
     </main>

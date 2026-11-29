@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ITENS_POR_PAGINA, Paginacao } from '../../components/Paginacao'
 import './DisponibilidadePage.css'
 
 interface DisponibilidadeModelo {
@@ -14,7 +15,15 @@ const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL
 export function DisponibilidadePage({ resultados }: { resultados?: readonly DisponibilidadeModelo[] }) {
   const [inicio, setInicio] = useState('')
   const [fim, setFim] = useState('')
+  const [pagina, setPagina] = useState(0)
   const periodoInvalido = Boolean(inicio && fim && fim <= inicio)
+  const totalResultados = resultados?.length ?? 0
+  const totalPaginas = Math.ceil(totalResultados / ITENS_POR_PAGINA)
+  const paginaAtual = Math.min(pagina, Math.max(totalPaginas - 1, 0))
+  const resultadosVisiveis = resultados?.slice(
+    paginaAtual * ITENS_POR_PAGINA,
+    (paginaAtual + 1) * ITENS_POR_PAGINA,
+  )
 
   return (
     <main className="disponibilidade">
@@ -66,8 +75,8 @@ export function DisponibilidadePage({ resultados }: { resultados?: readonly Disp
               </tr>
             </thead>
             <tbody>
-              {resultados?.length ? (
-                resultados.map((modelo) => (
+              {resultadosVisiveis?.length ? (
+                resultadosVisiveis.map((modelo) => (
                   <tr key={modelo.modeloId}>
                     <th scope="row">{modelo.nome}</th>
                     <td>{modelo.categoria}</td>
@@ -91,6 +100,11 @@ export function DisponibilidadePage({ resultados }: { resultados?: readonly Disp
             </tbody>
           </table>
         </div>
+        <Paginacao
+          totalItens={totalResultados}
+          paginaAtual={paginaAtual}
+          aoMudarPagina={setPagina}
+        />
       </section>
     </main>
   )
