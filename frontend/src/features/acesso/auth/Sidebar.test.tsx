@@ -340,6 +340,12 @@ describe("Sidebar retrátil do ZipLoc", () => {
     ).toBeInTheDocument();
 
     expect(
+      screen.getByRole("link", {
+        name: "Devoluções",
+      }),
+    ).toBeInTheDocument();
+
+    expect(
       screen.queryByRole("link", {
         name: "Catálogo",
       }),
