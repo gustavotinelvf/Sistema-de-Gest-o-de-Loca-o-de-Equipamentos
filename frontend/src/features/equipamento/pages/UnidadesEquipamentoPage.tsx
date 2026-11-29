@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ITENS_POR_PAGINA, Paginacao } from '../../../components/Paginacao'
 import { NovaUnidadeForm } from '../components/NovaUnidadeForm'
 import type { StatusUnidadeEquipamento, UnidadeEquipamento } from '../types'
 import './ModelosEquipamentoPage.css'
@@ -13,7 +14,15 @@ const rotulosStatus: Record<StatusUnidadeEquipamento, string> = {
 
 export function UnidadesEquipamentoPage({ unidades }: { unidades?: readonly UnidadeEquipamento[] }) {
   const [idEmEdicao, setIdEmEdicao] = useState<number | null>(null)
+  const [pagina, setPagina] = useState(0)
   const unidadeEmEdicao = unidades?.find((unidade) => unidade.id === idEmEdicao)
+  const totalUnidades = unidades?.length ?? 0
+  const totalPaginas = Math.ceil(totalUnidades / ITENS_POR_PAGINA)
+  const paginaAtual = Math.min(pagina, Math.max(totalPaginas - 1, 0))
+  const unidadesVisiveis = unidades?.slice(
+    paginaAtual * ITENS_POR_PAGINA,
+    (paginaAtual + 1) * ITENS_POR_PAGINA,
+  )
 
   return (
     <main className="catalogo">
@@ -45,7 +54,7 @@ export function UnidadesEquipamentoPage({ unidades }: { unidades?: readonly Unid
               </tr>
             </thead>
             <tbody>
-              {unidades?.length ? unidades.map((unidade) => (
+              {unidadesVisiveis?.length ? unidadesVisiveis.map((unidade) => (
                 <tr key={unidade.id}>
                   <th scope="row" className="catalogo__numero-serie">{unidade.numeroSerie}</th>
                   <td>{unidade.modeloNome}</td>
@@ -80,6 +89,11 @@ export function UnidadesEquipamentoPage({ unidades }: { unidades?: readonly Unid
             </tbody>
           </table>
         </div>
+        <Paginacao
+          totalItens={totalUnidades}
+          paginaAtual={paginaAtual}
+          aoMudarPagina={setPagina}
+        />
       </section>
     </main>
   )

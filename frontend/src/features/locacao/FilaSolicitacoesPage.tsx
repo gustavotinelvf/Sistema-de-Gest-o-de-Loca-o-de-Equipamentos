@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ITENS_POR_PAGINA, Paginacao } from '../../components/Paginacao'
 import { formatarDataSolicitacao, rotulosStatus } from './formatacaoSolicitacao'
 import './NovaSolicitacaoPage.css'
 import './FilaSolicitacoesPage.css'
@@ -17,7 +18,14 @@ const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL
 
 export function FilaSolicitacoesPage({ solicitacoes }: { solicitacoes: readonly SolicitacaoResumo[] }) {
   const [status, setStatus] = useState('')
+  const [pagina, setPagina] = useState(0)
   const visiveis = solicitacoes.filter((solicitacao) => !status || solicitacao.status === status)
+  const totalPaginas = Math.ceil(visiveis.length / ITENS_POR_PAGINA)
+  const paginaAtual = Math.min(pagina, Math.max(totalPaginas - 1, 0))
+  const solicitacoesVisiveis = visiveis.slice(
+    paginaAtual * ITENS_POR_PAGINA,
+    (paginaAtual + 1) * ITENS_POR_PAGINA,
+  )
 
   return (
     <main className="solicitacao">
@@ -33,7 +41,10 @@ export function FilaSolicitacoesPage({ solicitacoes }: { solicitacoes: readonly 
           <h2 id="titulo-fila-solicitacoes">Solicitações de locação</h2>
           <label>
             Situação
-            <select value={status} onChange={(event) => setStatus(event.target.value)}>
+            <select value={status} onChange={(event) => {
+              setStatus(event.target.value)
+              setPagina(0)
+            }}>
               <option value="">Todas</option>
               {Object.entries(rotulosStatus).map(([valor, rotulo]) => (
                 <option key={valor} value={valor}>{rotulo}</option>
@@ -54,7 +65,7 @@ export function FilaSolicitacoesPage({ solicitacoes }: { solicitacoes: readonly 
               </tr>
             </thead>
             <tbody>
-              {visiveis.map((solicitacao) => (
+              {solicitacoesVisiveis.map((solicitacao) => (
                 <tr key={solicitacao.id}>
                   <th scope="row"><Link to={`/solicitacoes/${solicitacao.id}`}>#{solicitacao.id}</Link></th>
                   <td>#{solicitacao.clienteId}</td>
@@ -82,6 +93,11 @@ export function FilaSolicitacoesPage({ solicitacoes }: { solicitacoes: readonly 
             </tbody>
           </table>
         </div>
+        <Paginacao
+          totalItens={visiveis.length}
+          paginaAtual={paginaAtual}
+          aoMudarPagina={setPagina}
+        />
       </section>
     </main>
   )

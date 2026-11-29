@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ITENS_POR_PAGINA, Paginacao } from '../../../components/Paginacao'
 import { CadastroEquipamentoModal } from '../components/CadastroEquipamentoModal'
 import { NovaUnidadeForm } from '../components/NovaUnidadeForm'
 import { NovoModeloForm } from '../components/NovoModeloForm'
@@ -11,6 +12,7 @@ type Cadastro = { tipo: 'modelo'; modelo?: ModeloEquipamento } | { tipo: 'unidad
 export function ModelosEquipamentoPage({ modelos = [] }: { modelos?: readonly ModeloEquipamento[] }) {
   const [categoria, setCategoria] = useState('')
   const [situacao, setSituacao] = useState('todos')
+  const [pagina, setPagina] = useState(0)
   const [cadastro, setCadastro] = useState<Cadastro | null>(null)
   const categorias = Array.from(new Set(modelos.map((modelo) => modelo.categoria)))
   const criandoModelo = cadastro?.tipo === 'modelo' && !cadastro.modelo
@@ -23,6 +25,12 @@ export function ModelosEquipamentoPage({ modelos = [] }: { modelos?: readonly Mo
 
     return correspondeCategoria && correspondeSituacao
   })
+  const totalPaginas = Math.ceil(modelosFiltrados.length / ITENS_POR_PAGINA)
+  const paginaAtual = Math.min(pagina, Math.max(totalPaginas - 1, 0))
+  const modelosVisiveis = modelosFiltrados.slice(
+    paginaAtual * ITENS_POR_PAGINA,
+    (paginaAtual + 1) * ITENS_POR_PAGINA,
+  )
 
   return (
     <main className="catalogo">
@@ -67,7 +75,10 @@ export function ModelosEquipamentoPage({ modelos = [] }: { modelos?: readonly Mo
         <div className="catalogo__filtros">
           <label>
             Categoria
-            <select value={categoria} onChange={(event) => setCategoria(event.target.value)}>
+            <select value={categoria} onChange={(event) => {
+              setCategoria(event.target.value)
+              setPagina(0)
+            }}>
               <option value="">Todas</option>
               {categorias.map((opcao) => (
                 <option key={opcao} value={opcao}>
@@ -79,7 +90,10 @@ export function ModelosEquipamentoPage({ modelos = [] }: { modelos?: readonly Mo
 
           <label>
             Situação
-            <select value={situacao} onChange={(event) => setSituacao(event.target.value)}>
+            <select value={situacao} onChange={(event) => {
+              setSituacao(event.target.value)
+              setPagina(0)
+            }}>
               <option value="todos">Todos</option>
               <option value="ativos">Ativos</option>
               <option value="inativos">Inativos</option>
@@ -89,6 +103,7 @@ export function ModelosEquipamentoPage({ modelos = [] }: { modelos?: readonly Mo
             <button className="catalogo__limpar" type="button" onClick={() => {
               setCategoria('')
               setSituacao('todos')
+              setPagina(0)
             }}>
               Limpar filtros
             </button>
@@ -96,11 +111,16 @@ export function ModelosEquipamentoPage({ modelos = [] }: { modelos?: readonly Mo
         </div>
 
         <TabelaModelosEquipamento
-          modelos={modelosFiltrados}
+          modelos={modelosVisiveis}
           mensagemVazia={modelos.length > 0
             ? 'Nenhum modelo corresponde aos filtros selecionados.'
             : 'Os modelos cadastrados serão exibidos aqui.'}
           aoEditar={(modelo) => setCadastro({ tipo: 'modelo', modelo })}
+        />
+        <Paginacao
+          totalItens={modelosFiltrados.length}
+          paginaAtual={paginaAtual}
+          aoMudarPagina={setPagina}
         />
       </section>
     </main>
