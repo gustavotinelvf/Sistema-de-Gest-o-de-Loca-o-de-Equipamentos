@@ -1,10 +1,17 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Perfil } from "../../../shared/api/sessao";
 import type { UnidadeEquipamento } from "../../equipamento/types";
 import { useAuth } from "../../acesso/auth/useAuth";
 import { useUnidadesEquipamento } from "../../equipamento/hooks/useEquipamentos";
+import { listarSolicitacoes } from "../../locacao/api/solicitacaoApi";
 import { DashboardPage } from "./DashboardPage";
 
 vi.mock("../../acesso/auth/useAuth", () => ({
@@ -12,6 +19,9 @@ vi.mock("../../acesso/auth/useAuth", () => ({
 }));
 vi.mock("../../equipamento/hooks/useEquipamentos", () => ({
   useUnidadesEquipamento: vi.fn(),
+}));
+vi.mock("../../locacao/api/solicitacaoApi", () => ({
+  listarSolicitacoes: vi.fn(),
 }));
 
 const recarregar = vi.fn();
@@ -76,6 +86,7 @@ describe("DashboardPage — indicadores de estoque", () => {
       erro: null,
       recarregar,
     });
+    vi.mocked(listarSolicitacoes).mockResolvedValue([]);
   });
 
   it("conta somente unidades ativas nos três cartões", () => {
@@ -145,6 +156,44 @@ describe("DashboardPage — indicadores de estoque", () => {
       screen.queryByRole("region", { name: "Indicadores de estoque" }),
     ).toBeNull();
     expect(useUnidadesEquipamento).not.toHaveBeenCalled();
+    expect(listarSolicitacoes).not.toHaveBeenCalled();
+  });
+
+  it("mostra o gráfico de solicitações para ATENDENTE", () => {
+    autenticarComo("ATENDENTE");
+
+    render(<DashboardPage />);
+
+    expect(
+      screen.getByRole("region", {
+        name: "Solicitações criadas por semana",
+      }),
+    ).toBeInTheDocument();
+    expect(listarSolicitacoes).toHaveBeenCalledTimes(1);
+  });
+
+  it("permite tentar novamente quando a lista de solicitações falha", async () => {
+    vi.mocked(listarSolicitacoes)
+      .mockRejectedValueOnce(new Error("Falha na consulta"))
+      .mockResolvedValueOnce([]);
+
+    render(<DashboardPage />);
+    const grafico = screen.getByRole("region", {
+      name: "Solicitações criadas por semana",
+    });
+
+    expect(await within(grafico).findByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar as solicitações: Falha na consulta",
+    );
+    fireEvent.click(
+      within(grafico).getByRole("button", { name: "Tentar novamente" }),
+    );
+    await waitFor(() =>
+      expect(within(grafico).getByRole("status")).toHaveTextContent(
+        "Nenhuma solicitação criada nas últimas oito semanas.",
+      ),
+    );
+    expect(listarSolicitacoes).toHaveBeenCalledTimes(2);
   });
 
   it("exibe o erro e permite recarregar a consulta", () => {

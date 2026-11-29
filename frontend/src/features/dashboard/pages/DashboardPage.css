@@ -35,6 +35,28 @@
   font-size: 1rem;
 }
 
+.dashboard__graficos-estoque {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.dashboard__graficos-estoque > .dashboard__grafico-painel {
+  height: auto;
+  min-height: 26rem;
+  margin-top: 0;
+}
+
+.dashboard__graficos-estoque .dashboard__grafico {
+  min-height: 16rem;
+}
+
+.dashboard__graficos-estoque .dashboard__treemap-canvas {
+  height: 17rem;
+  min-height: 17rem;
+}
+
 .dashboard__grafico {
   flex: 1 1 auto;
   width: 100%;
@@ -133,5 +155,16 @@
 
   .dashboard__treemap-canvas {
     height: 20rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .dashboard__graficos-estoque {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard__graficos-estoque .dashboard__treemap-canvas {
+    height: 19rem;
+    min-height: 17rem;
   }
 }
