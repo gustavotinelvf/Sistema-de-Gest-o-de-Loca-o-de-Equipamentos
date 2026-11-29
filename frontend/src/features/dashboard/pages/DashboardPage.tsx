@@ -330,7 +330,19 @@ function BlocoFaturamento({ periodo }: { periodo: Periodo }) {
     [faturas, periodo],
   );
   const totalRecebido = recebimentos.reduce((total, mes) => total + mes.valor, 0);
+  const quantidadePagas = recebimentos.reduce(
+    (total, mes) => total + mes.quantidade,
+    0,
+  );
+  const mediaPorPagamento =
+    quantidadePagas === 0 ? 0 : totalRecebido / quantidadePagas;
   const periodoInvalido = !periodo.inicio || periodo.inicio > periodo.fim;
+
+  function valorIndicador(valor: number, formatarMoeda = false) {
+    if (carregando) return "…";
+    if (erro || periodoInvalido) return "—";
+    return formatarMoeda ? moeda.format(valor) : valor;
+  }
 
   useEffect(() => {
     let ativo = true;
@@ -356,76 +368,98 @@ function BlocoFaturamento({ periodo }: { periodo: Periodo }) {
   }, [tentativa]);
 
   return (
-    <section
-      className="dashboard__grafico-painel"
-      aria-labelledby="dashboard-grafico-faturamento"
-      aria-busy={carregando}
-    >
-      <h3 id="dashboard-grafico-faturamento">Recebimentos no período</h3>
-      <p className="dashboard__grafico-descricao">
-        Faturas pagas, agrupadas por dia ou mês conforme o período.
-      </p>
-      {carregando ? (
-        <p className="dashboard__grafico-mensagem" role="status">
-          Carregando gráfico…
+    <section aria-label="Faturamento">
+      <h2>Faturamento</h2>
+      <div className="ziploc-indicadores" aria-busy={carregando}>
+        <Indicador
+          titulo="Recebido no período"
+          valor={valorIndicador(totalRecebido, true)}
+          descricao="Faturas pagas no período selecionado"
+          variante="sucesso"
+        />
+        <Indicador
+          titulo="Faturas pagas"
+          valor={valorIndicador(quantidadePagas)}
+          descricao="Pagamentos confirmados no período"
+        />
+        <Indicador
+          titulo="Média por pagamento"
+          valor={valorIndicador(mediaPorPagamento, true)}
+          descricao="Valor médio das faturas pagas"
+          variante="info"
+        />
+      </div>
+      <section
+        className="dashboard__grafico-painel"
+        aria-labelledby="dashboard-grafico-faturamento"
+        aria-busy={carregando}
+      >
+        <h3 id="dashboard-grafico-faturamento">Recebimentos no período</h3>
+        <p className="dashboard__grafico-descricao">
+          Faturas pagas, agrupadas por dia ou mês conforme o período.
         </p>
-      ) : erro ? (
-        <div className="dashboard__erro" role="alert">
-          <p>Não foi possível carregar as faturas: {erro}</p>
-          <button
-            type="button"
-            onClick={() => {
-              setCarregando(true);
-              setErro(null);
-              setTentativa((atual) => atual + 1);
-            }}
-          >
-            Tentar novamente
-          </button>
-        </div>
-      ) : periodoInvalido ? null : (
-        <>
-          {totalRecebido === 0 && (
-            <p className="dashboard__grafico-vazio" role="status">
-              Nenhum recebimento encontrado nesse período.
-            </p>
-          )}
-          <div className="dashboard__grafico">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={recebimentos} margin={{ top: 8, right: 12 }}>
-                <CartesianGrid stroke="#392b43" vertical={false} />
-                <XAxis
-                  dataKey="rotulo"
-                  interval="preserveStartEnd"
-                  tick={{ fill: "#c0b4c9", fontSize: 11 }}
-                />
-                <YAxis
-                  tickFormatter={(valor) => moeda.format(Number(valor))}
-                  tick={{ fill: "#c0b4c9", fontSize: 11 }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#110e15",
-                    border: "1px solid #392b43",
-                    color: "#f7f2fa",
-                  }}
-                  formatter={(valor) => [
-                    moeda.format(Number(valor)),
-                    "Recebido",
-                  ]}
-                />
-                <Bar
-                  dataKey="valor"
-                  name="Recebido"
-                  fill="#ae00ff"
-                  radius={[4, 4, 0, 0]}
-                  isAnimationActive={false}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+        {carregando ? (
+          <p className="dashboard__grafico-mensagem" role="status">
+            Carregando gráfico…
+          </p>
+        ) : erro ? (
+          <div className="dashboard__erro" role="alert">
+            <p>Não foi possível carregar as faturas: {erro}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setCarregando(true);
+                setErro(null);
+                setTentativa((atual) => atual + 1);
+              }}
+            >
+              Tentar novamente
+            </button>
           </div>
-        </>
-      )}
+        ) : periodoInvalido ? null : (
+          <>
+            {totalRecebido === 0 && (
+              <p className="dashboard__grafico-vazio" role="status">
+                Nenhum recebimento encontrado nesse período.
+              </p>
+            )}
+            <div className="dashboard__grafico">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={recebimentos} margin={{ top: 8, right: 12 }}>
+                  <CartesianGrid stroke="#392b43" vertical={false} />
+                  <XAxis
+                    dataKey="rotulo"
+                    interval="preserveStartEnd"
+                    tick={{ fill: "#c0b4c9", fontSize: 11 }}
+                  />
+                  <YAxis
+                    tickFormatter={(valor) => moeda.format(Number(valor))}
+                    tick={{ fill: "#c0b4c9", fontSize: 11 }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "#110e15",
+                      border: "1px solid #392b43",
+                      color: "#f7f2fa",
+                    }}
+                    formatter={(valor) => [
+                      moeda.format(Number(valor)),
+                      "Recebido",
+                    ]}
+                  />
+                  <Bar
+                    dataKey="valor"
+                    name="Recebido"
+                    fill="#ae00ff"
+                    radius={[4, 4, 0, 0]}
+                    isAnimationActive={false}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </>
+        )}
+      </section>
     </section>
   );
 }
@@ -526,13 +560,13 @@ export function DashboardPage() {
           )}
         </section>
       )}
+      {podeConsultarFaturamento && <BlocoFaturamento periodo={periodo} />}
       {podeConsultarEstoque && (
         <BlocoEstoque
           mostrarProgressoSolicitacoes={podeConsultarSolicitacoes}
           periodo={periodo}
         />
       )}
-      {podeConsultarFaturamento && <BlocoFaturamento periodo={periodo} />}
     </main>
   );
 }

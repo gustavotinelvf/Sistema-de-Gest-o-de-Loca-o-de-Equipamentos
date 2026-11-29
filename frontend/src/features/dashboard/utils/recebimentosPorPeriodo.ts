@@ -5,6 +5,7 @@ export interface RecebimentoPorPeriodo {
   periodo: string;
   rotulo: string;
   valor: number;
+  quantidade: number;
 }
 
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -54,6 +55,7 @@ export function obterRecebimentosPorPeriodo(
       periodo: chave,
       rotulo: diario ? formatadorDia.format(data) : formatadorMes.format(data),
       valor: 0,
+      quantidade: 0,
     };
   });
   const porPeriodo = new Map(
@@ -69,7 +71,10 @@ export function obterRecebimentosPorPeriodo(
 
     const chave = pagamento.toISOString().slice(0, diario ? 10 : 7);
     const recebimento = porPeriodo.get(chave);
-    if (recebimento) recebimento.valor += fatura.valorTotal;
+    if (recebimento) {
+      recebimento.valor += fatura.valorTotal;
+      recebimento.quantidade += 1;
+    }
   });
 
   return recebimentos;

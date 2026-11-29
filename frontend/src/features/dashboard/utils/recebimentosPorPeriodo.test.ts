@@ -38,6 +38,7 @@ describe("obterRecebimentosPorPeriodo", () => {
     });
 
     expect(resultado.map(({ valor }) => valor)).toEqual([200, 50]);
+    expect(resultado.map(({ quantidade }) => quantidade)).toEqual([2, 1]);
   });
 
   it("mostra recebimentos por dia em intervalos de até 31 dias", () => {
@@ -48,6 +49,7 @@ describe("obterRecebimentosPorPeriodo", () => {
 
     expect(resultado).toHaveLength(7);
     expect(resultado[0].valor).toBe(50);
+    expect(resultado[0].quantidade).toBe(1);
     expect(resultado[1].valor).toBe(0);
   });
 });

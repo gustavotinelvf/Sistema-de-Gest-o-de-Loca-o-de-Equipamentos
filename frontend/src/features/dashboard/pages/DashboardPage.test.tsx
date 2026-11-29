@@ -8,6 +8,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Perfil } from "../../../shared/api/sessao";
+import type { Fatura } from "../../faturamento/types";
 import type { UnidadeEquipamento } from "../../equipamento/types";
 import { listarFaturas } from "../../faturamento/api/faturamentoApi";
 import { useAuth } from "../../acesso/auth/useAuth";
@@ -47,6 +48,25 @@ function unidade(
   };
 }
 
+function fatura(
+  id: number,
+  status: Fatura["status"],
+  dataPagamento: string | null,
+  valorTotal: number,
+): Fatura {
+  return {
+    id,
+    contratoId: id,
+    valorLocacao: valorTotal,
+    valorMulta: 0,
+    valorTotal,
+    status,
+    dataEmissao: "2026-01-01",
+    dataVencimento: "2026-01-31",
+    dataPagamento,
+  };
+}
+
 function autenticarComo(perfil: Perfil) {
   vi.mocked(useAuth).mockReturnValue({
     sessao: {
@@ -59,11 +79,7 @@ function autenticarComo(perfil: Perfil) {
   });
 }
 
-function verificarCartao(
-  regiao: HTMLElement,
-  titulo: string,
-  valor: number,
-) {
+function obterCartao(regiao: HTMLElement, titulo: string) {
   const cartao = within(regiao)
     .getAllByRole("article")
     .find((elemento) => within(elemento).queryByText(titulo));
@@ -72,7 +88,13 @@ function verificarCartao(
     throw new Error(`Cartão não encontrado: ${titulo}`);
   }
 
-  expect(within(cartao).getByText(String(valor))).toBeTruthy();
+  return cartao;
+}
+
+function verificarCartao(regiao: HTMLElement, titulo: string, valor: number) {
+  expect(
+    within(obterCartao(regiao, titulo)).getByText(String(valor)),
+  ).toBeTruthy();
 }
 
 describe("DashboardPage — indicadores de estoque", () => {
@@ -107,6 +129,38 @@ describe("DashboardPage — indicadores de estoque", () => {
     verificarCartao(estoque, "Unidades locadas", 1);
     expect(useUnidadesEquipamento).toHaveBeenCalledTimes(1);
     expect(listarFaturas).toHaveBeenCalledTimes(1);
+  });
+
+  it("mostra os cartões de faturamento antes dos gráficos de estoque", async () => {
+    const ontem = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const hoje = new Date().toISOString();
+    vi.mocked(listarFaturas).mockResolvedValue([
+      fatura(1, "PAGA", ontem, 100),
+      fatura(2, "PAGA", hoje, 300),
+      fatura(3, "PENDENTE", hoje, 500),
+    ]);
+
+    render(<DashboardPage />);
+
+    const faturamento = screen.getByRole("region", { name: "Faturamento" });
+    const estoque = screen.getByRole("region", {
+      name: "Indicadores de estoque",
+    });
+
+    expect(
+      faturamento.compareDocumentPosition(estoque) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    await waitFor(() => {
+      expect(obterCartao(faturamento, "Recebido no período")).toHaveTextContent(
+        "400,00",
+      );
+      verificarCartao(faturamento, "Faturas pagas", 2);
+      expect(obterCartao(faturamento, "Média por pagamento")).toHaveTextContent(
+        "200,00",
+      );
+    });
   });
 
   it("mostra zero após uma consulta bem-sucedida sem unidades", () => {
