@@ -56,8 +56,8 @@ vi.mock("../../acesso/pages/LoginPage", () => ({
   LoginPage: () => <h1>Página simulada de login</h1>,
 }));
 
-vi.mock("../../acesso/pages/InicioPage", () => ({
-  InicioPage: () => <h1>Página simulada inicial</h1>,
+vi.mock("../../dashboard/pages/DashboardPage", () => ({
+  DashboardPage: () => <h1>Página simulada de dashboard</h1>,
 }));
 
 vi.mock("../../equipamento/pages/ModelosEquipamentoPage", () => ({
@@ -124,7 +124,7 @@ describe("Clientes — permissões de navegação", () => {
       renderizarApp();
 
       await screen.findByRole("heading", {
-        name: "Página simulada inicial",
+        name: "Página simulada de dashboard",
       });
 
       expect(
