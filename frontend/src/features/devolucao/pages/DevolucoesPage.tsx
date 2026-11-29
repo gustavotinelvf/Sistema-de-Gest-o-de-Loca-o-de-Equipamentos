@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { useAuth } from "../../acesso/auth/useAuth";
 import { Notificacao } from "../../../shared/components/Notificacao";
+import { Paginacao } from "../../../shared/components/Paginacao";
 import { RegistrarDevolucaoModal } from "../components/RegistrarDevolucaoModal";
 import {
   listarContratosAtivos,
@@ -15,6 +16,8 @@ export function DevolucoesPage() {
     sessao?.perfil === "TECNICO" || sessao?.perfil === "GERENTE";
 
   const [contratos, setContratos] = useState<ContratoListagem[]>([]);
+  const [pagina, setPagina] = useState(0);
+  const [tamanho, setTamanho] = useState(10);
   const [carregando, setCarregando] = useState(false);
   const [listaCarregada, setListaCarregada] = useState(false);
 
@@ -30,6 +33,13 @@ export function DevolucoesPage() {
     tipo: "sucesso" | "erro";
   } | null>(null);
 
+  const totalPaginas = Math.ceil(contratos.length / tamanho);
+  const paginaAtual = Math.min(pagina, Math.max(totalPaginas - 1, 0));
+  const contratosPaginados = contratos.slice(
+    paginaAtual * tamanho,
+    (paginaAtual + 1) * tamanho,
+  );
+
   const carregarContratos = useCallback(async () => {
     setCarregando(true);
     setContratoSelecionadoId(null);
@@ -37,6 +47,7 @@ export function DevolucoesPage() {
     try {
       const dados = await listarContratosAtivos();
       setContratos(dados);
+      setPagina(0);
       setListaCarregada(true);
     } catch {
       setNotificacao({
@@ -111,46 +122,59 @@ export function DevolucoesPage() {
           >
             {/* LISTA DE CONTRATOS (ESQUERDA) */}
             <div style={{ flex: 1, minWidth: "300px" }}>
-              <table
-                className="tabela-clientes"
-                style={{ width: "100%", borderCollapse: "collapse" }}
-              >
-                <thead>
-                  <tr>
-                    <th style={{ textAlign: "left" }}>ID</th>
-                    <th style={{ textAlign: "left" }}>Previsão Fim</th>
-                    <th style={{ textAlign: "right" }}>Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {contratos.map((c) => (
-                    <tr
-                      key={c.id}
-                      style={{
-                        background:
-                          c.id === contratoSelecionadoId
-                            ? "var(--cor-fundo-secundario, #f0f0f0)"
-                            : "transparent",
-                      }}
-                    >
-                      <td>#{c.id}</td>
-                      <td>
-                        {new Date(c.dataFimPrevista).toLocaleDateString(
-                          "pt-BR",
-                        )}
-                      </td>
-                      <td style={{ textAlign: "right" }}>
-                        <button
-                          type="button"
-                          onClick={() => void verItensContrato(c.id)}
-                        >
-                          Ver Itens
-                        </button>
-                      </td>
+              <div className="clientes__tabela">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style={{ textAlign: "left" }}>ID</th>
+                      <th style={{ textAlign: "left" }}>Previsão Fim</th>
+                      <th style={{ textAlign: "right" }}>Ação</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {contratosPaginados.map((c) => (
+                      <tr
+                        key={c.id}
+                        style={{
+                          background:
+                            c.id === contratoSelecionadoId
+                              ? "var(--fundo-tabela)"
+                              : undefined,
+                        }}
+                      >
+                        <td>#{c.id}</td>
+                        <td>
+                          {new Date(c.dataFimPrevista).toLocaleDateString(
+                            "pt-BR",
+                          )}
+                        </td>
+                        <td style={{ textAlign: "right" }}>
+                          <button
+                            type="button"
+                            onClick={() => void verItensContrato(c.id)}
+                          >
+                            Ver Itens
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {totalPaginas > 1 && (
+                <Paginacao
+                  pagina={paginaAtual}
+                  tamanho={tamanho}
+                  totalRegistros={contratos.length}
+                  totalPaginas={totalPaginas}
+                  carregando={carregando}
+                  aoMudarPagina={setPagina}
+                  aoMudarTamanho={(novoTamanho) => {
+                    setTamanho(novoTamanho);
+                    setPagina(0);
+                  }}
+                />
+              )}
             </div>
 
             {/* DETALHES E ITENS (DIREITA) */}

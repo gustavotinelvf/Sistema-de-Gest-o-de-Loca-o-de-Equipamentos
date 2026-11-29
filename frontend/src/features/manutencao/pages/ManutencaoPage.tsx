@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../../acesso/auth/useAuth";
 import { Notificacao } from "../../../shared/components/Notificacao";
 import { Modal } from "../../../shared/components/Modal";
+import { Paginacao } from "../../../shared/components/Paginacao";
 import {
   buscarHistorico,
   iniciarManutencao,
@@ -200,6 +201,8 @@ export function ManutencaoPage() {
 
   const [numeroSerieBusca, setNumeroSerieBusca] = useState("");
   const [historico, setHistorico] = useState<Manutencao[]>([]);
+  const [pagina, setPagina] = useState(0);
+  const [tamanho, setTamanho] = useState(10);
   const [carregando, setCarregando] = useState(false);
   const [buscou, setBuscou] = useState(false);
 
@@ -211,10 +214,18 @@ export function ManutencaoPage() {
     tipo: "sucesso" | "erro";
   } | null>(null);
 
+  const totalPaginas = Math.ceil(historico.length / tamanho);
+  const paginaAtual = Math.min(pagina, Math.max(totalPaginas - 1, 0));
+  const historicoPaginado = historico.slice(
+    paginaAtual * tamanho,
+    (paginaAtual + 1) * tamanho,
+  );
+
   async function pesquisar() {
     if (!numeroSerieBusca.trim()) return;
     setCarregando(true);
     setBuscou(true);
+    setPagina(0);
     try {
       const dados = await buscarHistorico(numeroSerieBusca);
       setHistorico(dados);
@@ -284,60 +295,73 @@ export function ManutencaoPage() {
             {historico.length === 0 && !carregando ? (
               <p>Nenhuma manutenção encontrada para este número de série.</p>
             ) : (
-              <table
-                className="tabela-clientes"
-                style={{
-                  width: "100%",
-                  borderCollapse: "collapse",
-                  marginTop: "1rem",
-                }}
-              >
-                <thead>
-                  <tr>
-                    <th style={{ textAlign: "left" }}>ID</th>
-                    <th style={{ textAlign: "left" }}>Tipo</th>
-                    <th style={{ textAlign: "left" }}>Início</th>
-                    <th style={{ textAlign: "left" }}>Status</th>
-                    <th style={{ textAlign: "right" }}>Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {historico.map((m) => {
-                    const pendente = m.dataConclusao === null;
-                    return (
-                      <tr key={m.id}>
-                        <td>#{m.id}</td>
-                        <td>{m.tipo}</td>
-                        <td>
-                          {new Date(m.dataInicio).toLocaleDateString("pt-BR")}
-                        </td>
-                        <td>
-                          <span
-                            className={`ziploc-status ${pendente ? "ziploc-status--aviso" : "ziploc-status--sucesso"}`}
-                          >
-                            {m.status ||
-                              (pendente ? "EM ANDAMENTO" : "CONCLUÍDA")}
-                          </span>
-                        </td>
-                        <td style={{ textAlign: "right" }}>
-                          {pendente && podeGerenciar ? (
-                            <button
-                              type="button"
-                              onClick={() => setManutencaoConcluir(m)}
-                            >
-                              Concluir
-                            </button>
-                          ) : (
-                            <small>
-                              Custo: R$ {m.custoGerado?.toFixed(2) || "0.00"}
-                            </small>
-                          )}
-                        </td>
+              <>
+                <div className="clientes__tabela">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th style={{ textAlign: "left" }}>ID</th>
+                        <th style={{ textAlign: "left" }}>Tipo</th>
+                        <th style={{ textAlign: "left" }}>Início</th>
+                        <th style={{ textAlign: "left" }}>Status</th>
+                        <th style={{ textAlign: "right" }}>Ação</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    </thead>
+                    <tbody>
+                      {historicoPaginado.map((m) => {
+                        const pendente = m.dataConclusao === null;
+                        return (
+                          <tr key={m.id}>
+                            <td>#{m.id}</td>
+                            <td>{m.tipo}</td>
+                            <td>
+                              {new Date(m.dataInicio).toLocaleDateString(
+                                "pt-BR",
+                              )}
+                            </td>
+                            <td>
+                              <span
+                                className={`ziploc-status ${pendente ? "ziploc-status--aviso" : "ziploc-status--sucesso"}`}
+                              >
+                                {m.status ||
+                                  (pendente ? "EM ANDAMENTO" : "CONCLUÍDA")}
+                              </span>
+                            </td>
+                            <td style={{ textAlign: "right" }}>
+                              {pendente && podeGerenciar ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setManutencaoConcluir(m)}
+                                >
+                                  Concluir
+                                </button>
+                              ) : (
+                                <small>
+                                  Custo: R$ {m.custoGerado?.toFixed(2) || "0.00"}
+                                </small>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                {totalPaginas > 1 && (
+                  <Paginacao
+                    pagina={paginaAtual}
+                    tamanho={tamanho}
+                    totalRegistros={historico.length}
+                    totalPaginas={totalPaginas}
+                    carregando={carregando}
+                    aoMudarPagina={setPagina}
+                    aoMudarTamanho={(novoTamanho) => {
+                      setTamanho(novoTamanho);
+                      setPagina(0);
+                    }}
+                  />
+                )}
+              </>
             )}
           </>
         )}

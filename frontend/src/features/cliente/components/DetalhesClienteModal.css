@@ -327,27 +327,6 @@
   font-size: 0.85rem;
 }
 
-/* AÇÃO DA TABELA */
-
-.clientes__acao-detalhes {
-  min-height: 34px;
-  padding: 0.4rem 0.8rem;
-
-  border: 1px solid #63536d;
-  border-radius: 7px;
-
-  background: #211329;
-  color: var(--roxo-claro);
-
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-
-.clientes__acao-detalhes:hover:not(:disabled) {
-  background: #301740;
-  border-color: var(--roxo);
-}
-
 /* RESPONSIVIDADE */
 
 @media (max-width: 600px) {
