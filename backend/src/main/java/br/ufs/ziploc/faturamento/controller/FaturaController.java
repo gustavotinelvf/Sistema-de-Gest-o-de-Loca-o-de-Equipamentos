@@ -33,7 +33,7 @@ public class FaturaController {
     }
 
     @PostMapping("/{id}/pagamento")
-    @PreAuthorize("hasRole('FINANCEIRO')")
+    @PreAuthorize("hasAnyRole('FINANCEIRO', 'GERENTE')")
     public ResponseEntity<FaturaDto> registrar(@PathVariable Long id, Authentication autenticacao) {
         Long locadoraId = locadoraApi.obterParametros().id();
         Long usuarioId = Long.valueOf(autenticacao.getName());
