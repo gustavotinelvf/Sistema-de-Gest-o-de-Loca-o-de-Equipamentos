@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useAuth } from "../../acesso/auth/useAuth";
 import { Notificacao } from "../../../shared/components/Notificacao";
 import { RegistrarDevolucaoModal } from "../components/RegistrarDevolucaoModal";
@@ -11,35 +11,35 @@ import "../../cliente/pages/ClientesPage.css";
 
 export function DevolucoesPage() {
   const { sessao } = useAuth();
+
   const podeDevolver =
     sessao?.perfil === "TECNICO" ||
     sessao?.perfil === "GERENTE" ||
     sessao?.perfil === "FINANCEIRO";
 
   const [contratos, setContratos] = useState<ContratoListagem[]>([]);
-  const [carregando, setCarregando] = useState(false);
-  const [listaCarregada, setListaCarregada] = useState(false);
-
+  const [carregando, setCarregando] = useState(true);
   const [contratoSelecionadoId, setContratoSelecionadoId] = useState<
     number | null
   >(null);
   const [detalhe, setDetalhe] = useState<ContratoDetalhe | null>(null);
   const [carregandoDetalhe, setCarregandoDetalhe] = useState(false);
-
   const [itemParaDevolver, setItemParaDevolver] = useState<number | null>(null);
+
   const [notificacao, setNotificacao] = useState<{
     texto: string;
     tipo: "sucesso" | "erro";
   } | null>(null);
 
+  // Atualização manual da lista.
   const carregarContratos = useCallback(async () => {
     setCarregando(true);
     setContratoSelecionadoId(null);
     setDetalhe(null);
+
     try {
       const dados = await listarContratosAtivos();
       setContratos(dados);
-      setListaCarregada(true);
     } catch {
       setNotificacao({
         texto: "Erro ao carregar contratos ativos.",
@@ -50,9 +50,43 @@ export function DevolucoesPage() {
     }
   }, []);
 
+  // Carregamento inicial.
+  useEffect(() => {
+    let ativo = true;
+
+    async function buscarContratosIniciais() {
+      try {
+        const dados = await listarContratosAtivos();
+
+        if (ativo) {
+          setContratos(dados);
+        }
+      } catch {
+        if (ativo) {
+          setNotificacao({
+            texto: "Erro ao carregar contratos ativos.",
+            tipo: "erro",
+          });
+        }
+      } finally {
+        if (ativo) {
+          setCarregando(false);
+        }
+      }
+    }
+
+    void buscarContratosIniciais();
+
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
   async function verItensContrato(id: number) {
     setContratoSelecionadoId(id);
+    setDetalhe(null);
     setCarregandoDetalhe(true);
+
     try {
       const dados = await buscarContratoPorId(id);
       setDetalhe(dados);
@@ -65,11 +99,6 @@ export function DevolucoesPage() {
     } finally {
       setCarregandoDetalhe(false);
     }
-  }
-
-  // Carrega automaticamente a lista de contratos se ainda não foi carregada
-  if (!listaCarregada && !carregando) {
-    void carregarContratos();
   }
 
   return (
@@ -92,27 +121,34 @@ export function DevolucoesPage() {
             último item.
           </p>
         </div>
+
         <button
           type="button"
           className="clientes__botao-secundario"
-          onClick={carregarContratos}
+          onClick={() => void carregarContratos()}
           disabled={carregando}
         >
-          Atualizar Lista
+          {carregando ? "Atualizando..." : "Atualizar Lista"}
         </button>
       </header>
 
       <section className="clientes__painel">
         <h2>Contratos Ativos</h2>
+
         {carregando ? (
-          <p>Carregando...</p>
+          <p className="clientes__carregamento">Carregando contratos...</p>
         ) : contratos.length === 0 ? (
           <p>Nenhum contrato ativo encontrado no momento.</p>
         ) : (
           <div
-            style={{ display: "flex", gap: "2rem", alignItems: "flex-start" }}
+            style={{
+              display: "flex",
+              gap: "2rem",
+              alignItems: "flex-start",
+              flexWrap: "wrap",
+            }}
           >
-            {/* LISTA DE CONTRATOS (ESQUERDA) */}
+            {/* LISTA DE CONTRATOS */}
             <div style={{ flex: 1, minWidth: "300px" }}>
               <table
                 className="tabela-clientes"
@@ -125,6 +161,7 @@ export function DevolucoesPage() {
                     <th style={{ textAlign: "right" }}>Ação</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {contratos.map((c) => (
                     <tr
@@ -132,7 +169,7 @@ export function DevolucoesPage() {
                       style={{
                         background:
                           c.id === contratoSelecionadoId
-                            ? "var(--cor-fundo-secundario, #f0f0f0)"
+                            ? "var(--fundo-tabela)"
                             : "transparent",
                       }}
                     >
@@ -145,9 +182,14 @@ export function DevolucoesPage() {
                       <td style={{ textAlign: "right" }}>
                         <button
                           type="button"
+                          disabled={
+                            carregandoDetalhe && contratoSelecionadoId === c.id
+                          }
                           onClick={() => void verItensContrato(c.id)}
                         >
-                          Ver Itens
+                          {carregandoDetalhe && contratoSelecionadoId === c.id
+                            ? "Carregando..."
+                            : "Ver Itens"}
                         </button>
                       </td>
                     </tr>
@@ -156,14 +198,17 @@ export function DevolucoesPage() {
               </table>
             </div>
 
-            {/* DETALHES E ITENS (DIREITA) */}
-            {contratoSelecionadoId && (
+            {/* DETALHES E ITENS */}
+            {contratoSelecionadoId !== null && (
               <div
                 style={{
                   flex: 2,
+                  minWidth: "300px",
                   padding: "1.5rem",
-                  border: "1px solid var(--cor-borda, #ccc)",
+                  border: "1px solid var(--borda)",
                   borderRadius: "8px",
+                  background: "var(--superficie)",
+                  color: "var(--texto)",
                 }}
               >
                 <h3>Itens do Contrato #{contratoSelecionadoId}</h3>
@@ -188,14 +233,19 @@ export function DevolucoesPage() {
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
+                          flexWrap: "wrap",
+                          gap: "1rem",
                           padding: "1rem",
-                          background: "#f9f9f9",
-                          borderRadius: "6px",
+                          background: "var(--fundo)",
+                          color: "var(--texto)",
+                          border: "1px solid var(--borda)",
+                          borderRadius: "8px",
                         }}
                       >
                         <div>
                           <strong>Item #{item.id}</strong> (Unidade:{" "}
-                          {item.unidadeId})<br />
+                          {item.unidadeId})
+                          <br />
                           <small>
                             Início Real:{" "}
                             {item.dataInicioReal
@@ -247,20 +297,23 @@ export function DevolucoesPage() {
           aoSucesso={(dev) => {
             const devolucaoFinal =
               detalhe !== null &&
-              detalhe.itens.filter((item) => !item.dataDevolucaoReal)
-                .length === 1 &&
+              detalhe.itens.filter((item) => !item.dataDevolucaoReal).length ===
+                1 &&
               detalhe.itens.some(
                 (item) =>
                   item.id === dev.itemContratoId && !item.dataDevolucaoReal,
               );
+
             setItemParaDevolver(null);
+
             setNotificacao({
               texto: devolucaoFinal
                 ? `Devolução do item #${dev.itemContratoId} registrada. A fatura do contrato #${contratoSelecionadoId} foi gerada e está disponível em Faturamento.`
                 : `Devolução do item #${dev.itemContratoId} registrada!`,
               tipo: "sucesso",
             });
-            if (contratoSelecionadoId) {
+
+            if (contratoSelecionadoId !== null) {
               void verItensContrato(contratoSelecionadoId);
             }
           }}

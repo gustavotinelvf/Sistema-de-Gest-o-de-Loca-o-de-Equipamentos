@@ -3,14 +3,16 @@
 .ziploc-modal {
   box-sizing: border-box;
 
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
   max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
 
-  max-height: calc(100dvh - 3rem);
-
-  margin: auto;
-
+  margin: 0;
   padding: 0;
-
   overflow: hidden;
 
   border: 1px solid var(--borda);
@@ -25,64 +27,53 @@
 .ziploc-modal[open] {
   display: flex;
   flex-direction: column;
-
   animation: ziploc-modal-entrada 180ms ease-out;
 }
 
 .ziploc-modal--pequeno {
-  width: 460px;
+  width: min(460px, calc(100vw - 2rem));
 }
 
 .ziploc-modal--medio {
-  width: 640px;
+  width: min(640px, calc(100vw - 2rem));
 }
 
 .ziploc-modal--grande {
-  width: 860px;
+  width: min(860px, calc(100vw - 2rem));
 }
 
 .ziploc-modal::backdrop {
   background: #000000b0;
-
   backdrop-filter: blur(4px);
 }
 
 .ziploc-modal__cabecalho {
   display: flex;
-
   flex-shrink: 0;
-
   justify-content: space-between;
   align-items: flex-start;
-
   gap: 1rem;
 
   padding: 1.5rem;
 
   border-bottom: 1px solid var(--borda);
-
   background: linear-gradient(115deg, #17101e, #290044);
 }
 
 .ziploc-modal__cabecalho h2 {
   margin: 0;
-
   font-size: 1.4rem;
 }
 
 .ziploc-modal__cabecalho p {
   margin: 0.5rem 0 0;
-
   color: var(--texto-suave);
-
   font-size: 0.85rem;
 }
 
 .ziploc-modal__fechar {
   display: inline-flex;
-
   flex-shrink: 0;
-
   align-items: center;
   justify-content: center;
 
@@ -96,7 +87,6 @@
   border-radius: 7px;
 
   background: #ffffff08;
-
   color: var(--texto-suave);
 
   font-size: 1.5rem;
@@ -105,40 +95,33 @@
 
 .ziploc-modal__fechar:hover:not(:disabled) {
   background: #ffffff12;
-
   border-color: var(--roxo);
-
   color: var(--branco);
 }
 
 .ziploc-modal__conteudo {
   min-height: 0;
-
   padding: 1.5rem;
-
   overflow-y: auto;
-
+  overscroll-behavior: contain;
   scrollbar-color: var(--borda) var(--superficie);
 }
 
 @keyframes ziploc-modal-entrada {
   from {
     opacity: 0;
-
-    transform: translateY(10px) scale(0.98);
+    translate: 0 10px;
   }
 
   to {
     opacity: 1;
-
-    transform: translateY(0) scale(1);
+    translate: 0 0;
   }
 }
 
 @media (max-width: 600px) {
   .ziploc-modal {
     max-width: calc(100vw - 1rem);
-
     max-height: calc(100dvh - 1rem);
   }
 
@@ -149,7 +132,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ziploc-modal {
+  .ziploc-modal[open] {
     animation: none;
   }
 }
