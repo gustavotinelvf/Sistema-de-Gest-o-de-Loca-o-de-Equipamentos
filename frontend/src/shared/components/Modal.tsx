@@ -1,20 +1,15 @@
 import { useEffect, useId, useRef } from "react";
-
+import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
 
 import "./Modal.css";
 
 interface ModalProps {
   titulo: string;
-
   descricao?: string;
-
   tamanho?: "pequeno" | "medio" | "grande";
-
   bloqueado?: boolean;
-
   aoFechar: () => void;
-
   children: ReactNode;
 }
 
@@ -27,19 +22,14 @@ export function Modal({
   children,
 }: ModalProps) {
   const dialogoRef = useRef<HTMLDialogElement>(null);
-
   const idTitulo = useId();
-
   const idDescricao = useId();
 
   useEffect(() => {
     const dialogo = dialogoRef.current;
-
     const elementoAnterior = document.activeElement;
 
-    if (!dialogo) {
-      return;
-    }
+    if (!dialogo) return;
 
     if (!dialogo.open) {
       dialogo.showModal();
@@ -59,7 +49,7 @@ export function Modal({
     };
   }, []);
 
-  return (
+  return createPortal(
     <dialog
       ref={dialogoRef}
       className={`ziploc-modal ziploc-modal--${tamanho}`}
@@ -76,7 +66,6 @@ export function Modal({
       <header className="ziploc-modal__cabecalho">
         <div>
           <h2 id={idTitulo}>{titulo}</h2>
-
           {descricao && <p id={idDescricao}>{descricao}</p>}
         </div>
 
@@ -92,6 +81,7 @@ export function Modal({
       </header>
 
       <div className="ziploc-modal__conteudo">{children}</div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }

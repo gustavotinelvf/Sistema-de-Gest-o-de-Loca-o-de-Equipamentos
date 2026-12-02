@@ -21,6 +21,12 @@ import { FaturamentoPage } from "./features/faturamento/pages/FaturamentoPage";
 import { ManutencaoPage } from "./features/manutencao/pages/ManutencaoPage";
 import { DashboardPage } from "./features/dashboard/pages/DashboardPage";
 
+import { FilaSolicitacoesPage } from "./features/locacao/FilaSolicitacoesPage";
+import { NovaSolicitacaoPage } from "./features/locacao/NovaSolicitacaoPage";
+import { DetalheSolicitacaoPage } from "./features/locacao/DetalheSolicitacaoPage";
+
+import { useModelosEquipamento } from "./features/equipamento/hooks/useEquipamentos";
+
 import { Icone } from "./shared/components/Icone";
 import type { NomeIcone } from "./shared/components/Icone";
 import type { Perfil } from "./shared/api/sessao";
@@ -43,6 +49,7 @@ const PERFIS_CLIENTES: Perfil[] = ["GERENTE", "ATENDENTE", "FINANCEIRO"];
 const PERFIS_DEVOLUCOES: Perfil[] = ["GERENTE", "ATENDENTE", "FINANCEIRO"];
 const PERFIS_FATURAMENTO: Perfil[] = ["GERENTE", "FINANCEIRO"];
 const PERFIS_MANUTENCAO: Perfil[] = ["GERENTE", "TECNICO"];
+const PERFIS_SOLICITACOES: Perfil[] = ["GERENTE", "ATENDENTE"];
 
 const ROTULOS_PERFIL: Record<Perfil, string> = {
   GERENTE: "Gerente",
@@ -132,6 +139,9 @@ function LayoutZipLoc() {
   const podeConsultarManutencao =
     sessao !== null && PERFIS_MANUTENCAO.includes(sessao.perfil);
 
+  const podeConsultarSolicitacoes =
+    sessao !== null && PERFIS_SOLICITACOES.includes(sessao.perfil);
+
   const rotuloPerfil = sessao ? ROTULOS_PERFIL[sessao.perfil] : "";
   const rotuloMenu = recolhida ? "Expandir menu" : "Recolher menu";
 
@@ -164,6 +174,7 @@ function LayoutZipLoc() {
             alt="ZipLoc"
             className="ziploc__logo"
           />
+
           {!recolhida && (
             <>
               <span className="ziploc__nome-marca" aria-hidden="true">
@@ -201,6 +212,7 @@ function LayoutZipLoc() {
                 recolhida={recolhida}
                 end
               />
+
               <ItemNavegacao
                 destino="/unidades"
                 rotulo="Unidades"
@@ -219,11 +231,20 @@ function LayoutZipLoc() {
             />
           )}
 
+          {podeConsultarSolicitacoes && (
+            <ItemNavegacao
+              destino="/solicitacoes"
+              rotulo="Solicitações"
+              icone="catalogo"
+              recolhida={recolhida}
+            />
+          )}
+
           {podeConsultarDevolucoes && (
             <ItemNavegacao
               destino="/devolucoes"
               rotulo="Devoluções"
-              icone="catalogo" 
+              icone="catalogo"
               recolhida={recolhida}
             />
           )}
@@ -232,7 +253,7 @@ function LayoutZipLoc() {
             <ItemNavegacao
               destino="/faturamento"
               rotulo="Faturamento"
-              icone="catalogo" 
+              icone="catalogo"
               recolhida={recolhida}
             />
           )}
@@ -241,7 +262,7 @@ function LayoutZipLoc() {
             <ItemNavegacao
               destino="/manutencao"
               rotulo="Manutenção"
-              icone="catalogo" 
+              icone="catalogo"
               recolhida={recolhida}
             />
           )}
@@ -256,6 +277,7 @@ function LayoutZipLoc() {
             <span className="ziploc__perfil-icone" aria-hidden="true">
               <Icone nome="usuario" tamanho={24} />
             </span>
+
             {!recolhida ? (
               <div className="ziploc__perfil-dados">
                 <span className="ziploc__sessao-rotulo">Perfil de acesso</span>
@@ -267,6 +289,7 @@ function LayoutZipLoc() {
               </span>
             )}
           </div>
+
           <button
             type="button"
             className="ziploc__botao-sair"
@@ -285,6 +308,37 @@ function LayoutZipLoc() {
         <Outlet />
       </div>
     </div>
+  );
+}
+
+// ==================================================
+// FORMULÁRIO DE NOVA SOLICITAÇÃO
+// ==================================================
+
+function NovaSolicitacaoRota() {
+  const consulta = useModelosEquipamento();
+
+  if (consulta.carregando) {
+    return <div role="status">Carregando modelos de equipamentos...</div>;
+  }
+
+  if (consulta.erro) {
+    return (
+      <div role="alert">
+        Não foi possível carregar os modelos: {consulta.erro}
+      </div>
+    );
+  }
+
+  return <NovaSolicitacaoPage modelos={consulta.dados ?? []} />;
+}
+
+function NovaSolicitacaoComFila() {
+  return (
+    <>
+      <FilaSolicitacoesPage />
+      <NovaSolicitacaoRota />
+    </>
   );
 }
 
@@ -334,6 +388,21 @@ export default function App() {
                 </RequireAuth>
               }
             />
+
+            <Route
+              path="/solicitacoes"
+              element={
+                <RequireAuth perfis={PERFIS_SOLICITACOES}>
+                  <Outlet />
+                </RequireAuth>
+              }
+            >
+              <Route index element={<FilaSolicitacoesPage />} />
+
+              <Route path="nova" element={<NovaSolicitacaoComFila />} />
+
+              <Route path=":id" element={<DetalheSolicitacaoPage />} />
+            </Route>
 
             <Route
               path="/devolucoes"
